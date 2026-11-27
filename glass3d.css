@@ -1,0 +1,168 @@
+/* =====================================================================
+   سكينة — طبقة الزجاج ثلاثي الأبعاد الشفاف (3.9.5)
+   ---------------------------------------------------------------------
+   زجاج بعمق حقيقي دون ضبابية متحركة (backdrop-filter) لتبقى سريعة على الهواتف:
+   - انكسار الضوء: لمعة من الزاوية العليا + تعبئة شفافة متدرجة.
+   - حواف الزجاج: حافة علوية مضيئة وسفلية داكنة تعطي سُمك اللوح.
+   - العمق: ظلال طبقية تحت الألواح، وأزرار بارزة تنضغط عند اللمس.
+   تعمل في المظهرين (مظلم/مضيء) وفوق أي سمة لونية.
+   ===================================================================== */
+
+:root,
+body.glass-dark {
+  --g3-spec: radial-gradient(130% 75% at 10% -12%, rgba(255, 255, 255, 0.17), transparent 55%);
+  --g3-fill: linear-gradient(150deg,
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(255, 255, 255, 0.04) 36%,
+      rgba(255, 255, 255, 0.015) 64%,
+      rgba(255, 255, 255, 0.06) 100%);
+  --g3-tint: rgba(14, 21, 42, 0.34);
+  --g3-border: rgba(255, 255, 255, 0.13);
+  --g3-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  --g3-depth:
+    0 2px 4px rgba(0, 0, 0, 0.22),
+    0 14px 30px rgba(0, 0, 0, 0.32),
+    0 34px 64px -14px rgba(0, 0, 0, 0.5);
+  --g3-depth-sm: 0 2px 3px rgba(0, 0, 0, 0.25), 0 8px 18px rgba(0, 0, 0, 0.28);
+  --g3-press: inset 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --g3-well: inset 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  --g3-digit-depth:
+    0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 0 rgba(0, 0, 0, 0.28),
+    0 4px 0 rgba(0, 0, 0, 0.2),
+    0 10px 22px rgba(0, 0, 0, 0.45);
+}
+
+body.glass-light {
+  --g3-spec: radial-gradient(130% 75% at 10% -12%, rgba(255, 255, 255, 0.95), transparent 58%);
+  --g3-fill: linear-gradient(150deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(255, 255, 255, 0.46) 38%,
+      rgba(255, 255, 255, 0.3) 66%,
+      rgba(255, 255, 255, 0.58) 100%);
+  --g3-tint: rgba(255, 255, 255, 0.22);
+  --g3-border: rgba(255, 255, 255, 0.75);
+  --g3-rim:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65),
+    inset -1px 0 0 rgba(255, 255, 255, 0.45);
+  --g3-depth:
+    0 2px 4px rgba(15, 23, 42, 0.06),
+    0 14px 30px rgba(15, 23, 42, 0.1),
+    0 34px 64px -16px rgba(15, 23, 42, 0.2);
+  --g3-depth-sm: 0 2px 3px rgba(15, 23, 42, 0.07), 0 8px 18px rgba(15, 23, 42, 0.1);
+  --g3-press: inset 0 3px 8px rgba(15, 23, 42, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  --g3-well: inset 0 2px 5px rgba(15, 23, 42, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+  --g3-digit-depth:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 rgba(15, 23, 42, 0.12),
+    0 4px 0 rgba(15, 23, 42, 0.08),
+    0 10px 20px rgba(15, 23, 42, 0.16);
+}
+
+/* ── الألواح الكبيرة ── */
+.stage,
+.settings-panel,
+.azkar-panel {
+  background: var(--g3-spec), var(--g3-fill), var(--g3-tint);
+  border: 1px solid var(--g3-border);
+  box-shadow: var(--g3-rim), var(--g3-depth);
+}
+
+/* ── الألواح الداخلية: الساعة والإذاعة وتنبيه الإقامة ── */
+.top-clock,
+.radio-player,
+.iqamah-alert {
+  background: var(--g3-spec), var(--g3-fill), var(--g3-tint);
+  border: 1px solid var(--g3-border);
+  box-shadow: var(--g3-rim), var(--g3-depth-sm);
+}
+.top-clock { border-color: rgba(212, 175, 55, 0.32); }
+
+/* ── بطاقات الصلوات: بلاطات زجاجية بارزة ── */
+.prayer-chip {
+  background: var(--g3-spec), var(--g3-fill);
+  border: 1px solid var(--g3-border);
+  box-shadow: var(--g3-rim), var(--g3-depth-sm);
+}
+.prayer-chip.active {
+  border-color: rgba(212, 175, 55, 0.7);
+  box-shadow:
+    var(--g3-rim),
+    inset 0 0 0 1px rgba(212, 175, 55, 0.35),
+    inset 0 -12px 22px -12px rgba(212, 175, 55, 0.35),
+    0 10px 26px rgba(212, 175, 55, 0.2);
+}
+
+/* ── الأزرار: زجاج بارز ينضغط عند اللمس ── */
+.icon-button,
+.radio-btn,
+.settings-button,
+.language-button {
+  background: var(--g3-spec), var(--g3-fill);
+  border: 1px solid var(--g3-border);
+  box-shadow: var(--g3-rim), var(--g3-depth-sm);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.icon-button:active,
+.radio-btn:active,
+.settings-button:active,
+.language-button:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: var(--g3-press);
+}
+.radio-btn.playing,
+.radio-play-btn.playing {
+  border-color: rgba(212, 175, 55, 0.75);
+  box-shadow: var(--g3-rim), 0 0 0 3px rgba(212, 175, 55, 0.16), var(--g3-depth-sm);
+}
+
+/* ── حقول الإدخال والقوائم: آبار زجاجية محفورة ── */
+.settings-panel select,
+.settings-panel input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.radio-player select,
+.freq-select {
+  box-shadow: var(--g3-well);
+}
+
+/* ── أرقام العداد: عمق محفور (النمط الكلاسيكي) ── */
+.countdown.digit-classic span {
+  text-shadow: var(--g3-digit-depth);
+}
+
+/* ── شريط تقدم الوقت: أنبوب زجاجي ── */
+.timeline-track,
+.timeline .track {
+  box-shadow: var(--g3-well);
+}
+
+/* ── تباين المظهر المضيء ──
+   الذهب الفاتح والنص الكريمي صُمّما للخلفية الداكنة؛ على الزجاج الأبيض يصعب قراءتهما. */
+body.glass-light .top-clock-time {
+  color: #8a6a10;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body.glass-light .top-clock-date {
+  color: #4c566a;
+}
+/* السمة الافتراضية (ذهب ملكي): ذهب أعمق للنصوص في المظهر المضيء */
+body.glass-light:not([class*="theme-"]) {
+  --accent: #a8811a;
+  --accent-2: #b8860b;
+}
+/* قوائم الاختيار داخل الألواح بخلفية داكنة ثابتة؛ في المظهر المضيء تصير زجاجاً فاتحاً */
+body.glass-light .freq-select,
+body.glass-light .radio-player select {
+  background: rgba(255, 255, 255, 0.82);
+  color: #2e3440;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+body.glass-light .freq-controls {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--g3-rim), var(--g3-depth-sm);
+}

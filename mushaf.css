@@ -1643,3 +1643,58 @@ body.reciting #app { display: none; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-glass-strong); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* الهواتف (3.9.2):
+   - علامتا الجزء والحزب كانتا بجانب الصفحة فتضيق إلى نحو 60% من العرض؛ صارتا في سطر فوقها.
+   - أزرار الشريط السفلي كانت تخرج عن الشاشة (التلاوة وملء الشاشة)؛ صارت في سطرين. */
+@media (max-width: 600px) {
+  .page-content {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    column-gap: 14px;
+    row-gap: 0;
+  }
+  .page-content > .juz-marker,
+  .page-content > .hizb-marker {
+    margin: 0;
+    padding: 2px 0 4px;
+  }
+  .page-content > .mushaf-page {
+    flex: 0 0 100%;
+    height: calc(100% - 34px);
+  }
+  .bottom-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 6px;
+  }
+}
+
+/* التلاوة المزامنة على الهاتف (3.9.5):
+   صف الأدوات العلوي كان بعرض ~617px على شاشة 393px، فخرج زر التشغيل ومفتاح التكرار
+   من الشاشة تماماً وقُصّ اسم القارئ؛ والآية النشطة (تكبير 108%) تتجاوز الحافتين. */
+@media (max-width: 700px) {
+  .recite-header { flex-wrap: wrap; row-gap: 6px; }
+  .recite-header-right {
+    flex: 1 1 100%;
+    flex-shrink: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 6px;
+  }
+  .recite-header-right .recite-select,
+  .recite-header-right .recite-surah-select {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 130px;
+  }
+  .recite-verse {
+    width: calc(100% - 20px);
+    margin-inline: auto;
+    padding: 12px 14px;
+    box-sizing: border-box;
+  }
+  .recite-verse.active { transform: scale(1.03); font-size: 1.45rem; }
+}

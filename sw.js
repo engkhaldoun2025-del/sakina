@@ -1,5 +1,5 @@
 /* Sakina Service Worker — v28 */
-const VERSION = "v30";
+const VERSION = "v32";
 const CACHE_STATIC = `prayer-static-${VERSION}`;
 const CACHE_DYNAMIC = `prayer-dynamic-${VERSION}`;
 const CACHE_AUDIO = "prayer-audio-v3";
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/styles.css",
+  "/glass3d.css",
   "/app.js",
   "/enhancements.js",
   "/visual-effects.js",

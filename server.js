@@ -310,7 +310,7 @@ function cacheRemoteAudio(target, outputPath, depth = 0) {
     const tempPath = outputPath + ".part";
     fs.unlink(tempPath, () => {});
     const request = mod.get(target, {
-      headers: { "User-Agent": "Sakina/3.9.2 (+local Quran cache)" },
+      headers: { "User-Agent": "Sakina/3.9.5 (+local Quran cache)" },
     }, (upstream) => {
       if (upstream.statusCode >= 300 && upstream.statusCode < 400 && upstream.headers.location) {
         let location = upstream.headers.location;

@@ -515,9 +515,10 @@ async function renderTafseerOffline(book) {
   if (!bar) {
     bar = document.createElement("div");
     bar.className = "tafseer-offline-bar";
-    bar.style.cssText = "position:sticky;bottom:0;margin-top:12px;padding:10px 12px;border-radius:10px;" +
-      "background:rgba(7,21,30,0.92);border:1px solid var(--border-glass);display:flex;gap:10px;align-items:center;" +
-      "justify-content:space-between;font-size:0.85rem";
+    // خلفية معتمة تماماً وطبقة أعلى: كانت نصوص التفسير تظهر من خلف الشريط
+    bar.style.cssText = "position:sticky;bottom:0;z-index:3;margin-top:12px;padding:10px 12px;border-radius:10px;" +
+      "background:#0b1124;border:1px solid rgba(212,175,55,0.35);box-shadow:0 -8px 18px rgba(11,17,36,0.95);" +
+      "display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:0.85rem";
     content.appendChild(bar);
   }
   if (st.running) {
@@ -527,7 +528,7 @@ async function renderTafseerOffline(book) {
   }
   bar.innerHTML = '<span>محفوظ ' + st.saved + ' من ' + st.total + ' سورة' +
     (st.failed ? ' (تعذّر ' + st.failed + ' — تحقق من الاتصال)' : '') + '</span>' +
-    '<button class="tf-btn tf-download">حفظ التفسير كاملاً</button>';
+    '<button class="tf-btn tf-download" style="background:#d4af37;color:#1a1400;font-weight:700;border-color:#d4af37;white-space:nowrap">حفظ التفسير كاملاً</button>';
   bar.querySelector(".tf-download").addEventListener("click", async () => {
     try { await fetch(TAFSEER_API + book + "/download", { method: "POST" }); } catch (_) {}
     renderTafseerOffline(book);

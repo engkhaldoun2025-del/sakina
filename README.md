@@ -8,7 +8,7 @@
 [![ويندوز](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)](https://github.com/engkhaldoun2025-del/sakina/releases/latest)
 [![الترخيص](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-### ⬇️ [تنزيل سكينة لويندوز](https://github.com/engkhaldoun2025-del/sakina/releases/latest)
+### ⬇️ [تنزيل سكينة لويندوز وأندرويد](https://github.com/engkhaldoun2025-del/sakina/releases/latest)
 
 ![الواجهة الرئيسية](docs/screenshots/main.png)
 
@@ -35,7 +35,8 @@
 - خزينة أدعية موثقة (184 دعاءً في 19 فئة) مع المراجع.
 
 ### 🎨 التجربة
-- واجهة زجاجية هادئة بالعربية والإنجليزية.
+- **زجاج ثلاثي الأبعاد شفاف** هادئ بالعربية والإنجليزية.
+- **مظهر تلقائي** يتبع إعداد النظام نهاري/ليلي، أو اختيار يدوي (مضيء/مظلم).
 - معالج صوت (معادل وصدى) وأكثر من 96 نمطاً بصرياً للصوت.
 
 <p align="center">
@@ -50,6 +51,15 @@
 3. اختر مجلد التثبيت. سيُنشأ اختصار «سكينة» على سطح المكتب وفي قائمة ابدأ.
 
 > **الإغلاق والإنهاء:** زر ✕ يخفي النافذة فقط ليبقى الأذان يعمل. للإنهاء الكامل: انقر بزر الفأرة الأيمن على أيقونة سكينة بجوار الساعة ← «إنهاء».
+
+## 📱 التثبيت على أندرويد
+
+1. نزّل `Sakina-<الإصدار>.apk` من [صفحة الإصدارات](https://github.com/engkhaldoun2025-del/sakina/releases/latest) على الهاتف.
+2. افتحه واسمح بـ«تثبيت التطبيقات من هذا المصدر»، ثم **تثبيت**.
+3. عند أول فتح اسمح بـ**الإشعارات** ليصل الأذان والتطبيق مغلق.
+
+يعمل على أندرويد 7 فأحدث، هواتف وتابلت. الأذان إشعار نظام بصوت الأذان المختار، ويبقى بعد إعادة تشغيل الهاتف.
+زر **«تنزيل»** بجانب القارئ يحفظ سوره داخل التطبيق للاستماع **دون إنترنت**.
 
 ## 📚 التفاسير
 
@@ -123,7 +133,8 @@ npm run dist:win     # بناء المثبّت في مجلد release/
 
 **Sakina** is a calm, customizable Islamic companion app: prayer times with adhan, a full Quran (604-page mushaf, 11 tafseers, reciters and live radio), adhkar and a verified dua library — in Arabic and English, working offline.
 
-- **Download (Windows 10/11):** [latest release](https://github.com/engkhaldoun2025-del/sakina/releases/latest). The installer is not code-signed; on the SmartScreen warning choose *More info → Run anyway*.
+- **Download:** [latest release](https://github.com/engkhaldoun2025-del/sakina/releases/latest) — Windows 10/11 installer (not code-signed; on SmartScreen choose *More info → Run anyway*) and Android 7+ APK (allow installing from this source).
+- **Android:** adhan as system notifications (works with the app closed, survives reboots), offline surah downloads, frequency analyzer, and protection against mp3quran silently redirecting a missing surah to another reciter. Source in `android-app/` (Capacitor).
 - **Run from source:** `npm install`, then `npm start` (web, http://127.0.0.1:8766) or `npm run desktop` (Electron). Build the installer with `npm run dist:win`.
 - **Tafseer data:** small tafseers are bundled; large ones download per sura on first use from [sakina-tafaseer](https://github.com/engkhaldoun2025-del/sakina-tafaseer) and are kept for offline use.
 - **License:** code under MIT; Quran text, fonts, tafseer texts and audio recordings belong to their respective owners.

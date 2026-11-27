@@ -852,7 +852,7 @@ function hijriDate(date) {
 let S = {
   location: "Riyadh", method: 4, iqamahMin: 15,
   customLat: 24.7136, customLng: 46.6753, customTZ: 3,
-  glassMode: "glass-dark", digitStyle: "digit-classic", colorTheme: "theme-obsidian",
+  glassMode: "glass-auto", digitStyle: "digit-classic", colorTheme: "theme-obsidian",
   digitAnimation: "animation-breathe", bgMode: "aurora", digitSize: 138,
   adhanSound: "makkah", tickSound: "chime",
   enableSeconds: true, use24h: false, speechPauseEnabled: false,
@@ -881,6 +881,15 @@ function loadSettings() {
     S.adhanSound = legacyAdhanSounds[S.adhanSound];
     saveSettings();
   }
+  // المظهر (3.9.5): «تلقائي» يتبع إعداد النظام نهاري/ليلي. يُفعَّل مرة واحدة للمستخدمين الحاليين،
+  // ثم يبقى اختيار المستخدم اليدوي (مضيء/مظلم) محفوظاً.
+  if (!["glass-auto", "glass-dark", "glass-light"].includes(S.glassMode)) S.glassMode = "glass-auto";
+  try {
+    if (!localStorage.getItem("sakina_theme_auto_v1")) {
+      localStorage.setItem("sakina_theme_auto_v1", "1");
+      if (S.glassMode !== "glass-auto") { S.glassMode = "glass-auto"; saveSettings(); }
+    }
+  } catch (e) {}
   if (S.bgMode && !["aurora", "meteors", "stars", "orbs", "snow", "mist"].includes(S.bgMode)) {
     S.bgMode = "aurora";
     saveSettings();
@@ -1012,11 +1021,14 @@ function updateClock() {
 
 function pulse(el) { el.classList.remove("digit-changing"); void el.offsetWidth; el.classList.add("digit-changing"); setTimeout(() => el.classList.remove("digit-changing"), 650); }
 
+// تبديل صنف فقط عند الحاجة: الإضافة/الإزالة غير الضرورية كل ثانية تعيد حساب أنماط الصفحة (مكلف على الهواتف)
+function setClass(el, name, on) { if (el && el.classList.contains(name) !== on) el.classList.toggle(name, on); }
+
 function updateIqamah() {
   const banner = $("#iqamahAlert");
   if (!banner) return;
   const iqMin = parseInt(S.iqamahMin, 10) || 0;
-  if (iqMin <= 0 || !S.times.length) { banner.classList.remove("active"); return; }
+  if (iqMin <= 0 || !S.times.length) { setClass(banner, "active", false); return; }
   const iqSec = iqMin * 60;
   // الإقامة تُعدّ بعد الأذان: ابحث عن آخر صلاة دخل وقتها اليوم (عدا الشروق)
   const now = Date.now();
@@ -1026,14 +1038,14 @@ function updateIqamah() {
     const t = makeDate(S.times[i].time).getTime();
     if (t <= now && t > lastTime) { lastTime = t; lastPassed = i; }
   }
-  if (lastPassed === -1) { banner.classList.remove("active"); return; }
+  if (lastPassed === -1) { setClass(banner, "active", false); return; }
   const elapsed = Math.floor((now - lastTime) / 1000);
   if (elapsed >= 0 && elapsed < iqSec) {
     const rem = iqSec - elapsed;
-    banner.classList.add("active");
+    setClass(banner, "active", true);
     if ($("#iqamahCountdown")) $("#iqamahCountdown").textContent = String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
   } else {
-    banner.classList.remove("active");
+    setClass(banner, "active", false);
   }
 }
 
@@ -1427,8 +1439,8 @@ function _updatePrayerGlow() {
   let diff = nextTime - now;
   if (diff < 0) diff += 86400000;
   if (diff / 60000 <= 5) {
-    stage.classList.add("prayer-approaching");
-    stage.classList.remove("prayer-adhan");
+    setClass(stage, "prayer-approaching", true);
+    setClass(stage, "prayer-adhan", false);
     return;
   }
   // بعد الأذان بـ 5 دقائق → أحمر (نظرة على الصلاة السابقة)
@@ -1443,12 +1455,13 @@ function _updatePrayerGlow() {
     const prevTime = makeDate(S.times[prevIdx].time).getTime();
     const afterDiff = now - prevTime;
     if (afterDiff >= 0 && afterDiff / 60000 <= 5) {
-      stage.classList.add("prayer-adhan");
-      stage.classList.remove("prayer-approaching");
+      setClass(stage, "prayer-adhan", true);
+      setClass(stage, "prayer-approaching", false);
       return;
     }
   }
-  stage.classList.remove("prayer-approaching", "prayer-adhan");
+  setClass(stage, "prayer-approaching", false);
+  setClass(stage, "prayer-adhan", false);
 }
 
 function initBackground() {
@@ -1875,8 +1888,28 @@ function renderZakat() {
 }
 
 // ===== Theme =====
+// «تلقائي» يقرأ تفضيل النظام (Windows / Android / المتصفح) ويتبدّل فور تغيّره.
+const _systemDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function resolvedGlassMode() {
+  if (S.glassMode === "glass-light" || S.glassMode === "glass-dark") return S.glassMode;
+  return (!_systemDarkQuery || _systemDarkQuery.matches) ? "glass-dark" : "glass-light";
+}
+if (_systemDarkQuery) {
+  const _onSystemTheme = () => {
+    if (S.glassMode !== "glass-auto") return;
+    applyTheme();
+    // المُصوِّرات تعيد قراءة لون الخلفية عند تغيّر قائمة المظهر
+    const sel = document.getElementById("glassThemeMode");
+    if (sel) sel.dispatchEvent(new Event("change"));
+  };
+  if (_systemDarkQuery.addEventListener) _systemDarkQuery.addEventListener("change", _onSystemTheme);
+  else if (_systemDarkQuery.addListener) _systemDarkQuery.addListener(_onSystemTheme);
+}
 function applyTheme() {
-  document.body.className = S.glassMode;
+  const _keepOpen = document.body.classList.contains("any-panel-open");
+  document.body.className = resolvedGlassMode();
+  if (_keepOpen) document.body.classList.add("any-panel-open");
+  document.documentElement.style.colorScheme = resolvedGlassMode() === "glass-light" ? "light" : "dark";
   if (S.colorTheme !== "theme-obsidian") document.body.classList.add(S.colorTheme);
   if (S.digitSize >= 180) document.body.classList.add("huge-digits");
   else if (S.digitSize >= 150) document.body.classList.add("large-digits");

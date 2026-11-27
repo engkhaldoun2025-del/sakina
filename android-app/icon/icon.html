@@ -1,0 +1,172 @@
+<!doctype html>
+<!-- مصدر رمز سكينة لأندرويد (1024×1024): مصحف مفتوح زجاجي يخرج منه نور، وفوق الأشعة «سكينة».
+     يُحوَّل إلى PNG بـ scripts/render-icon.cjs ثم تُولَّد أحجام أندرويد بـ scripts/make-icons.ps1.
+     كل العناصر المهمة داخل المنطقة الآمنة (دائرة نصف قطرها ~330 حول المركز) حتى لا يقصّها أي شكل رمز. -->
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: "SakinaThuluth"; src: local("DecoType Thuluth"), url("file:///C:/Windows/Fonts/DTHULUTH.TTF"); }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  svg { display: block; }
+</style></head>
+<body>
+<svg id="icon" width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- الخلفية: كحلي عميق مع توهج ذهبي في المنتصف -->
+    <radialGradient id="bg" cx="50%" cy="56%" r="70%">
+      <stop offset="0" stop-color="#1f3166"/>
+      <stop offset="0.45" stop-color="#101a3a"/>
+      <stop offset="1" stop-color="#060a18"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="58%" r="42%">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#f0c75a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f0c75a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- الأشعة -->
+    <linearGradient id="ray" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.3" stop-color="#ffefb8" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.3" stop-color="#fff1c4" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="blur10" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+
+    <!-- زجاج الصفحات -->
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="0.5" stop-color="#dfe9ff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffe7a6" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.38"/>
+      <stop offset="0.62" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="0.5" stop-color="#dfe9ff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#ffe7a6" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="spineShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b1430" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#0b1430" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#0b1430" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edges" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3c8"/>
+      <stop offset="0.5" stop-color="#e2b54a"/>
+      <stop offset="1" stop-color="#9c7418"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fb89a" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#0d4a3e" stop-opacity="0.9"/>
+    </linearGradient>
+
+    <!-- كتابة «سكينة» ذهبية زجاجية -->
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe9"/>
+      <stop offset="0.38" stop-color="#ffe08a"/>
+      <stop offset="0.7" stop-color="#e0a92e"/>
+      <stop offset="1" stop-color="#9b6d10"/>
+    </linearGradient>
+    <filter id="textDepth" x="-20%" y="-30%" width="140%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
+      <feOffset in="b" dy="7" result="o"/>
+      <feFlood flood-color="#1a0f00" flood-opacity="0.6"/>
+      <feComposite in2="o" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="safe"><rect width="1024" height="1024"/></clipPath>
+  </defs>
+
+  <!-- الخلفية -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g opacity="0.55" fill="#fff">
+    <circle cx="214" cy="236" r="2.6"/><circle cx="820" cy="210" r="2.2"/><circle cx="760" cy="330" r="1.8"/>
+    <circle cx="268" cy="380" r="1.6"/><circle cx="866" cy="470" r="2"/><circle cx="160" cy="520" r="1.8"/>
+    <circle cx="700" cy="150" r="1.6"/><circle cx="330" cy="170" r="1.5"/>
+  </g>
+  <ellipse cx="512" cy="600" rx="420" ry="380" fill="url(#halo)"/>
+
+  <!-- أشعة النور تخرج من المصحف -->
+  <g transform="translate(512 612)">
+    <g filter="url(#soft)">
+      <path d="M0 0 L-17 -430 L17 -430 Z" fill="url(#ray)"/>
+      <path d="M0 0 L-17 -430 L17 -430 Z" fill="url(#ray)" transform="rotate(-14)" opacity="0.85"/>
+      <path d="M0 0 L-17 -430 L17 -430 Z" fill="url(#ray)" transform="rotate(14)" opacity="0.85"/>
+      <path d="M0 0 L-13 -400 L13 -400 Z" fill="url(#ray)" transform="rotate(-28)" opacity="0.7"/>
+      <path d="M0 0 L-13 -400 L13 -400 Z" fill="url(#ray)" transform="rotate(28)" opacity="0.7"/>
+      <path d="M0 0 L-11 -360 L11 -360 Z" fill="url(#ray)" transform="rotate(-42)" opacity="0.55"/>
+      <path d="M0 0 L-11 -360 L11 -360 Z" fill="url(#ray)" transform="rotate(42)" opacity="0.55"/>
+      <path d="M0 0 L-9 -320 L9 -320 Z" fill="url(#ray)" transform="rotate(-56)" opacity="0.4"/>
+      <path d="M0 0 L-9 -320 L9 -320 Z" fill="url(#ray)" transform="rotate(56)" opacity="0.4"/>
+      <path d="M0 0 L-6 -300 L6 -300 Z" fill="url(#ray)" transform="rotate(-7)" opacity="0.5"/>
+      <path d="M0 0 L-6 -300 L6 -300 Z" fill="url(#ray)" transform="rotate(7)" opacity="0.5"/>
+      <path d="M0 0 L-6 -280 L6 -280 Z" fill="url(#ray)" transform="rotate(-21)" opacity="0.45"/>
+      <path d="M0 0 L-6 -280 L6 -280 Z" fill="url(#ray)" transform="rotate(21)" opacity="0.45"/>
+      <path d="M0 0 L-5 -260 L5 -260 Z" fill="url(#ray)" transform="rotate(-35)" opacity="0.35"/>
+      <path d="M0 0 L-5 -260 L5 -260 Z" fill="url(#ray)" transform="rotate(35)" opacity="0.35"/>
+    </g>
+    <ellipse cx="0" cy="-10" rx="210" ry="130" fill="url(#core)" filter="url(#glow)"/>
+    <ellipse cx="0" cy="-6" rx="90" ry="44" fill="#fffdf2" opacity="0.9" filter="url(#soft)"/>
+  </g>
+
+  <!-- «سكينة» فوق أشعة النور -->
+  <g font-family="SakinaThuluth, 'DecoType Thuluth', 'Arabic Typesetting', serif" font-size="262" text-anchor="middle" direction="rtl">
+    <!-- توهج خلف الكتابة -->
+    <text x="512" y="446" fill="#ffd877" opacity="0.55" filter="url(#blur10)">سكينة</text>
+    <g filter="url(#textDepth)">
+      <!-- حافة داكنة تعطي البروز -->
+      <text x="512" y="446" fill="none" stroke="#4a3000" stroke-width="12" stroke-linejoin="round" opacity="0.85">سكينة</text>
+      <text x="512" y="446" fill="url(#gold)" stroke="#fff6d8" stroke-opacity="0.75" stroke-width="2.5">سكينة</text>
+    </g>
+  </g>
+
+  <!-- المصحف المفتوح (زجاج ثلاثي الأبعاد) -->
+  <g>
+    <!-- ظل تحت المصحف -->
+    <ellipse cx="512" cy="792" rx="250" ry="26" fill="#000" opacity="0.45" filter="url(#soft)"/>
+    <!-- الغلاف -->
+    <path d="M262 736 C342 718 440 724 512 756 C584 724 682 718 762 736 L762 772 C682 754 584 760 512 792 C440 760 342 754 262 772 Z"
+          fill="url(#cover)" stroke="#7fe0c6" stroke-opacity="0.7" stroke-width="2"/>
+    <!-- حواف الأوراق الذهبية (سُمك الصفحات) -->
+    <path d="M282 724 C356 712 448 718 512 750 C576 718 668 712 742 724 L742 748 C668 736 576 742 512 774 C448 742 356 736 282 748 Z"
+          fill="url(#edges)"/>
+    <!-- خطوط الأوراق في السُّمك -->
+    <g fill="none" stroke="#fff3c8" stroke-width="1.6" opacity="0.7">
+      <path d="M290 732 C360 721 450 727 512 758 C574 727 664 721 734 732"/>
+      <path d="M290 740 C360 729 450 735 512 766 C574 735 664 729 734 740"/>
+    </g>
+    <!-- الصفحة اليسرى -->
+    <path d="M512 606 C450 572 362 566 290 584 L290 728 C362 714 450 720 512 754 Z" fill="url(#pageL)"
+          stroke="#ffffff" stroke-opacity="0.9" stroke-width="2.4"/>
+    <!-- الصفحة اليمنى -->
+    <path d="M512 606 C574 572 662 566 734 584 L734 728 C662 714 574 720 512 754 Z" fill="url(#pageR)"
+          stroke="#ffffff" stroke-opacity="0.9" stroke-width="2.4"/>
+    <path d="M512 606 C450 572 362 566 290 584 L290 728 C362 714 450 720 512 754 Z" fill="url(#sheen)"/>
+    <path d="M512 606 C574 572 662 566 734 584 L734 728 C662 714 574 720 512 754 Z" fill="url(#sheen)" transform="translate(1024 0) scale(-1 1)" opacity="0.7"/>
+    <!-- ظل الكعب -->
+    <path d="M472 590 L552 590 L552 760 L472 760 Z" fill="url(#spineShade)"/>
+    <!-- لمعة الزجاج على الحافة العليا -->
+    <path d="M300 590 C366 576 450 580 506 610" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+    <path d="M724 590 C658 576 574 580 518 610" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+    <!-- سطور الصفحات -->
+    <g fill="none" stroke="#b8860b" stroke-width="3.2" stroke-linecap="round" opacity="0.55">
+      <path d="M322 624 C380 614 440 618 488 640"/><path d="M322 652 C380 642 440 646 488 668"/>
+      <path d="M322 680 C380 670 440 674 488 696"/><path d="M322 706 C376 697 432 701 476 720"/>
+      <path d="M702 624 C644 614 584 618 536 640"/><path d="M702 652 C644 642 584 646 536 668"/>
+      <path d="M702 680 C644 670 584 674 536 696"/><path d="M702 706 C648 697 592 701 548 720"/>
+    </g>
+    <!-- خط الكعب المضيء -->
+    <path d="M512 606 L512 754" stroke="#fff4cf" stroke-width="3" opacity="0.9"/>
+  </g>
+</svg>
+</body></html>

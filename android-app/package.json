@@ -1,0 +1,21 @@
+{
+  "name": "sakina-android",
+  "version": "3.9.5",
+  "private": true,
+  "description": "سكينة — نسخة أندرويد (Capacitor) مبنية من نفس واجهة الويب",
+  "scripts": {
+    "prepare-www": "node scripts/prepare-www.cjs",
+    "sync": "npm run prepare-www && npx cap sync android",
+    "build:apk": "npm run sync && node scripts/build-apk.cjs",
+    "build:debug": "npm run sync && node scripts/build-apk.cjs --debug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}

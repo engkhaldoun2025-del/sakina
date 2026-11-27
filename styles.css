@@ -4268,3 +4268,47 @@ html.is-english .about-emblem { font-family: "Outfit", sans-serif; font-size: 2.
 #radioSurahPickerBtn.active{background:rgba(212,175,55,.24);border-color:var(--accent,#d4af37);color:#ffe28a}
 .settings-select-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:.86rem}
 .settings-select-row select{padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font-family:inherit}
+
+/* =========================================
+   الهواتف (3.9.2): لوحة العداد بارتفاع المحتوى مع تمرير الصفحة
+   كانت اللوحة مثبتة بارتفاع الشاشة مع قص المحتوى، فعلى الشاشات القصيرة
+   (مثل 360×640) يختفي العداد خلف مشغل الإذاعات وتُقص بطاقات الصلوات.
+   ========================================= */
+@media (max-width: 768px) {
+  .stage,
+  body.large-digits .stage,
+  body.huge-digits .stage {
+    height: auto;
+    min-height: calc(100svh - 20px);
+    overflow: visible;
+    grid-template-rows: auto clamp(96px, 22svh, 160px) auto auto auto auto;
+  }
+}
+
+/* الشاشات القصيرة (3.9.2) — مثل الهاتف بالوضع الأفقي (852×393):
+   كان صف العداد ينكمش إلى صفر فتتراكب أرقامه فوق مشغل الإذاعات وبطاقات الصلوات.
+   (نافذة ويندوز لا تقل عن 700 بكسل ارتفاعاً، فلا تتأثر بهذه القاعدة.) */
+@media (max-height: 600px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+  }
+  .stage,
+  body.large-digits .stage,
+  body.huge-digits .stage {
+    height: auto;
+    min-height: calc(100svh - 20px);
+    overflow: visible;
+    grid-template-rows: auto clamp(80px, 30svh, 140px) auto auto auto auto;
+  }
+  .countdown-panel,
+  body.huge-digits .countdown-panel {
+    min-height: min-content;
+  }
+}

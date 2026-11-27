@@ -1,0 +1,21 @@
+{
+  "appId": "com.sakina.app",
+  "appName": "سكينة",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_sakina",
+      "iconColor": "#D4AF37"
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  },
+  "backgroundColor": "#0B1124"
+}

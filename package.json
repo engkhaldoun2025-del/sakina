@@ -1,6 +1,6 @@
 {
   "name": "sakina-pwa",
-  "version": "3.9.2",
+  "version": "3.9.5",
   "description": "سكينة: مواقيت الصلاة والقرآن والأذكار في تجربة هادئة قابلة للتخصيص",
   "main": "desktop-main.cjs",
   "private": true,
@@ -69,7 +69,9 @@
       "!quran-mushaf/thumbs{,/**}",
       "!docs{,/**}",
       "!.gitignore",
-      "!.github{,/**}"
+      "!.github{,/**}",
+      "!android-app{,/**}",
+      "!نسخة_اندرويد{,/**}"
     ],
     "afterPack": "build/after-pack.cjs"
   },
