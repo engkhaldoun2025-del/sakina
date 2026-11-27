@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>خزينة الأدعية والأذكار — سكينة</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;900&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #06080f;
+  --bg-secondary: #0b1124;
+  --bg-panel: rgba(10, 16, 30, 0.55);
+  --bg-card: rgba(10, 16, 30, 0.7);
+  --border-glass: rgba(255, 255, 255, 0.06);
+  --border-card: rgba(212, 175, 55, 0.1);
+  --text-primary: #f0f2f5;
+  --text-secondary: #8892a8;
+  --text-muted: #5a6278;
+  --accent-gold: #d4af37;
+  --accent-gold-2: #f5d742;
+  --accent-glow: rgba(212, 175, 55, 0.15);
+  --shadow-gold: rgba(212, 175, 55, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --tashkeel-color: #cd3b2f;
+}
+
+.theme-sepia {
+  --bg-primary: #1a1510;
+  --bg-secondary: #2a2218;
+  --bg-panel: rgba(40, 32, 22, 0.6);
+  --bg-card: rgba(40, 32, 22, 0.75);
+  --text-primary: #e8dcc8;
+  --text-secondary: #b8a88a;
+  --text-muted: #8a7a62;
+  --accent-gold: #c9a84c;
+  --accent-glow: rgba(201, 168, 76, 0.12);
+  --border-card: rgba(201, 168, 76, 0.12);
+}
+
+.theme-light {
+  --bg-primary: #e8ecf2;
+  --bg-secondary: #f0f4fa;
+  --bg-panel: rgba(255, 255, 255, 0.5);
+  --bg-card: rgba(255, 255, 255, 0.7);
+  --text-primary: #1a1c23;
+  --text-secondary: #4a5060;
+  --text-muted: #8a90a0;
+  --accent-gold: #b8860b;
+  --accent-glow: rgba(184, 134, 11, 0.1);
+  --border-card: rgba(184, 134, 11, 0.15);
+}
+
+.theme-midnight {
+  --bg-primary: #020718;
+  --bg-secondary: #060e24;
+  --bg-panel: rgba(4, 10, 28, 0.6);
+  --bg-card: rgba(4, 10, 28, 0.7);
+  --accent-gold: #38bdf8;
+  --accent-gold-2: #7dd3fc;
+  --accent-glow: rgba(56, 189, 248, 0.12);
+  --border-card: rgba(56, 189, 248, 0.12);
+}
+
+.theme-emerald {
+  --bg-primary: #040f0c;
+  --bg-secondary: #081a14;
+  --bg-panel: rgba(6, 22, 16, 0.6);
+  --bg-card: rgba(6, 22, 16, 0.7);
+  --accent-gold: #10b981;
+  --accent-gold-2: #34d399;
+  --accent-glow: rgba(16, 185, 129, 0.12);
+  --border-card: rgba(16, 185, 129, 0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Tajawal', sans-serif;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-glass); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ─── Top Bar ─── */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  background: var(--bg-panel);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border-glass);
+  flex-shrink: 0;
+  z-index: 100;
+  height: 60px;
+  gap: 12px;
+}
+
+.back-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass);
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.back-link:hover {
+  color: var(--accent-gold);
+  background: var(--accent-glow);
+  border-color: var(--accent-gold);
+}
+
+.page-title {
+  font-family: 'Amiri', serif;
+  font-size: 1.3rem;
+  color: var(--accent-gold);
+  font-weight: 700;
+  text-align: center;
+}
+
+.page-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+
+.library-summary {
+  width: min(800px, calc(100% - 32px));
+  margin: 4px auto 0;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  backdrop-filter: blur(10px);
+}
+
+.library-summary strong { color: var(--accent-gold); }
+.library-summary-hint { color: var(--text-muted); }
+
+.top-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  font-size: 1rem;
+}
+
+.icon-btn:hover {
+  background: var(--accent-glow);
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+}
+
+.icon-btn.active {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: var(--accent-glow);
+}
+
+/* ─── Main Layout ─── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--accent-glow), transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(0,0,0,0.2), transparent 50%);
+}
+
+.main-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ─── Hero Banner ─── */
+.hero-banner {
+  text-align: center;
+  padding: 24px 16px 16px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.hero-banner::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 1.5px;
+  margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+  border-radius: 2px;
+}
+
+.hero-banner h1 {
+  font-family: 'Amiri', serif;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  color: var(--accent-gold);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.hero-banner p {
+  font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+  color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+
+/* ─── Search ─── */
+.search-bar {
+  padding: 8px 20px;
+  flex-shrink: 0;
+}
+
+.search-bar input {
+  width: 100%;
+  max-width: 600px;
+  display: block;
+  margin: 0 auto;
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.9rem;
+  text-align: right;
+  transition: var(--transition);
+  backdrop-filter: blur(8px);
+}
+
+.search-bar input:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.search-bar input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ─── Category Tabs ─── */
+.tabs-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.scroll-btn {
+  position: absolute;
+  z-index: 5;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  backdrop-filter: blur(8px);
+  transition: var(--transition);
+  opacity: 0.7;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1;
+}
+
+.scroll-btn:hover { opacity: 1; background: var(--accent-glow); color: var(--accent-gold); }
+
+.scroll-btn:active { transform: scale(0.92); }
+
+.scroll-left { left: 2px; }
+.scroll-right { right: 2px; }
+
+.cat-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 10px 36px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.cat-tabs::-webkit-scrollbar { display: none; }
+
+.cat-tab {
+  padding: 7px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  transition: var(--transition);
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+}
+
+.cat-tab:hover {
+  background: var(--accent-glow);
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+}
+
+.cat-tab.active {
+  background: var(--accent-gold);
+  color: #000;
+  font-weight: 700;
+  border-color: var(--accent-gold);
+}
+
+/* ─── Duas Container ─── */
+.dua-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 80px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dua-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* ─── Dua Card ─── */
+.dua-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  transition: var(--transition);
+  position: relative;
+  cursor: pointer;
+}
+
+.dua-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dua-card:hover {
+  border-color: var(--accent-gold);
+  background: var(--bg-panel);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.dua-category-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  color: var(--accent-gold);
+  background: var(--accent-glow);
+  padding: 2px 10px;
+  border-radius: 10px;
+  margin-bottom: 0;
+  border: 1px solid rgba(212,175,55,0.15);
+  font-weight: 500;
+}
+
+.dua-type-badge {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.dua-text {
+  font-family: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', serif;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  line-height: 2.2;
+  color: var(--text-primary);
+  text-align: justify;
+  word-spacing: 0.05em;
+}
+
+.dua-text .t {
+  color: var(--tashkeel-color);
+}
+
+.dua-attribution {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-glass);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.dua-attribution .source {
+  color: var(--accent-gold);
+  font-weight: 500;
+}
+
+.dua-attribution a.source {
+  text-decoration: none;
+}
+
+.dua-attribution a.source:hover {
+  text-decoration: underline;
+}
+
+.dua-copy-btn {
+  margin-top: 12px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-glass);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.dua-copy-btn:hover, .dua-copy-btn:focus-visible {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: var(--accent-glow);
+  outline: none;
+}
+
+body.reading-mode .hero-banner,
+body.reading-mode .cat-tabs,
+body.reading-mode .scroll-btn,
+body.reading-mode .library-summary-hint { display: none; }
+
+body.reading-mode .dua-container { padding-top: 22px; }
+body.reading-mode .dua-card { padding: 26px 28px; }
+body.reading-mode .dua-text { font-size: clamp(1.35rem, 3vw, 1.9rem); line-height: 2.35; }
+
+.dua-attribution .attribution-person {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.dua-count {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: var(--bg-primary);
+  padding: 2px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+}
+
+/* ─── Empty State ─── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state .icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+  opacity: 0.3;
+}
+
+.empty-state p {
+  font-size: 0.9rem;
+}
+
+/* ─── Toast ─── */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 10px 24px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
+  pointer-events: auto;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastOut {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 600px) {
+  .top-bar { padding: 8px 12px; height: 54px; }
+  .page-title { font-size: 1rem; }
+  .back-link span { display: none; }
+  .dua-card { padding: 14px 16px; }
+  .hero-banner { padding: 16px 12px 12px; }
+  .hero-banner h1 { font-size: 1.3rem; }
+  .cat-tabs { padding: 8px 10px; }
+  .cat-tab { font-size: 0.75rem; padding: 5px 12px; }
+  .library-summary { width: calc(100% - 24px); font-size: 0.72rem; }
+  .library-summary-hint { display: none; }
+  body.reading-mode .dua-card { padding: 20px 16px; }
+  body.reading-mode .dua-text { font-size: 1.3rem; line-height: 2.25; }
+}
+
+/* ─── Fade In ─── */
+.dua-card {
+  animation: fadeUp 0.4s ease backwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dua-card:nth-child(1) { animation-delay: 0.02s; }
+.dua-card:nth-child(2) { animation-delay: 0.04s; }
+.dua-card:nth-child(3) { animation-delay: 0.06s; }
+.dua-card:nth-child(4) { animation-delay: 0.08s; }
+.dua-card:nth-child(5) { animation-delay: 0.10s; }
+.dua-card:nth-child(6) { animation-delay: 0.12s; }
+.dua-card:nth-child(7) { animation-delay: 0.14s; }
+.dua-card:nth-child(8) { animation-delay: 0.16s; }
+.dua-card:nth-child(9) { animation-delay: 0.18s; }
+.dua-card:nth-child(10) { animation-delay: 0.20s; }
+
+/* ─── Settings Panel ─── */
+.settings-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease;
+}
+
+.settings-overlay.closed { opacity: 0; pointer-events: none; }
+.settings-overlay.open { opacity: 1; }
+
+.settings-panel {
+  width: 380px;
+  max-width: 90vw;
+  max-height: 80vh;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  overflow-y: auto;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-glass);
+}
+
+.settings-header h3 { font-size: 1rem; color: var(--accent-gold); }
+
+.settings-body { padding: 16px 20px; }
+
+.setting-group { margin-bottom: 16px; }
+
+.setting-group label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.setting-group select {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass);
+  background: rgba(255,255,255,0.04);
+  color: var(--text-primary);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.85rem;
+}
+
+.setting-group select:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+}
+
+.setting-group input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border-glass);
+  border-radius: 2px;
+  outline: none;
+}
+
+.setting-group input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  cursor: pointer;
+  border: 2px solid var(--bg-secondary);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.font-size-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.font-size-row span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.font-size-row input { flex: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <a href="/index.html" class="back-link" title="العودة للتطبيق">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>العودة</span>
+    </a>
+    <div style="text-align:center;flex:1;min-width:0">
+      <div class="page-title">خزينة الأدعية والأذكار</div>
+      <div class="page-subtitle">أدعية القرآن والسنة • نصوص مختارة بعناية</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeToggle" title="تغيير السمة">☀</button>
+      <button class="icon-btn" id="readingToggle" title="وضع القراءة" aria-label="وضع القراءة">📖</button>
+      <button class="icon-btn" id="settingsToggle" title="الإعدادات">⚙</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <h1>خزينة الأدعية المباركة</h1>
+      <p>أدعية من القرآن الكريم والسنة النبوية<br>مع مصادر واضحة وقراءة مريحة ونسخ سريع</p>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="🔍 ابحث في الأدعية..." autocomplete="off">
+    </div>
+
+    <div class="library-summary" id="librarySummary" aria-live="polite">
+      <span><strong>جاهز للقراءة</strong> — اضغط على البطاقة لنسخ الدعاء</span>
+      <span class="library-summary-hint">يمكن البحث بالنص أو المصدر أو التصنيف</span>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="tabs-wrapper">
+      <button class="scroll-btn scroll-left" id="scrollLeft" aria-label="التالي">◀</button>
+      <div class="cat-tabs" id="catTabs"></div>
+      <button class="scroll-btn scroll-right" id="scrollRight" aria-label="السابق">▶</button>
+    </div>
+
+    <!-- Duas Container -->
+    <div class="dua-container" id="duaContainer">
+      <div class="dua-grid" id="duaGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Settings -->
+<div class="settings-overlay closed" id="settingsPanel">
+  <div class="settings-panel">
+    <div class="settings-header">
+      <h3>الإعدادات</h3>
+      <button class="icon-btn" id="settingsClose">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="setting-group">
+        <label>السمة</label>
+        <select id="themeSelect">
+          <option value="default">الافتراضية (ليلي)</option>
+          <option value="sepia">سيبيا (دافئة)</option>
+          <option value="light">فاتحة</option>
+          <option value="midnight">منتصف الليل</option>
+          <option value="emerald">زمردية</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>حجم الخط</label>
+        <div class="font-size-row">
+          <span>صغير</span>
+          <input type="range" id="fontSizeRange" min="90" max="150" value="100" step="5">
+          <span>كبير</span>
+        </div>
+      </div>
+      <div class="setting-group">
+        <label>لون التشكيل</label>
+        <select id="tashkeelColorSelect">
+          <option value="#cd3b2f">أحمر (تقليدي)</option>
+          <option value="#e67e22">برتقالي</option>
+          <option value="#8e44ad">بنفسجي</option>
+          <option value="#2ecc71">أخضر</option>
+          <option value="#3498db">أزرق</option>
+          <option value="inherit">بدون لون</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Dua Database ───
+const DUAS = [
+  // ===== 1. مناجاة الأنبياء =====
+  {
+    category: "مناجاة الأنبياء",
+    text: "لا إِلٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
+    diacritics: true,
+    attribution: "دعاء ذي النون (يونس عليه السلام) في بطن الحوت",
+    source: "سورة الأنبياء: 87 — قال النبي ﷺ: «دعوة أخي ذي النون ما دعا بها مكروب إلا فرج الله عنه» رواه الترمذي",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي",
+    attribution: "دعاء موسى عليه السلام",
+    source: "سورة القصص: 16",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي ۚ رَبَّنَا وَتَقَبَّلْ دُعَاءِ ﴿٤٠﴾ رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ",
+    attribution: "دعاء الخليل إبراهيم عليه السلام",
+    source: "سورة إبراهيم: 40–41",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ لَا تَذَرْنِي فَرْدًا وَأَنْتَ خَيْرُ الْوَارِثِينَ",
+    attribution: "دعاء زكريا عليه السلام حين طلب الولد",
+    source: "سورة الأنبياء: 89",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ زِدْنِي عِلْمًا",
+    attribution: "دعاء علّمه الله لنبيه محمد ﷺ",
+    source: "سورة طه: 114",
+    sourceUrl: "https://quran.com/20/114",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَىٰ وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ وَأَصْلِحْ لِي فِي ذُرِّيَّتِي ۖ إِنِّي تُبْتُ إِلَيْكَ وَإِنِّي مِنَ الْمُسْلِمِينَ",
+    attribution: "دعاء نبي الله — مناجاة الشكر والإنابة",
+    source: "سورة الأحقاف: 15",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ ﴿٨٣﴾ وَاجْعَلْ لِي لِسَانَ صِدْقٍ فِي الْآخِرِينَ ﴿٨٤﴾ وَاجْعَلْنِي مِنْ وَرَثَةِ جَنَّةِ النَّعِيمِ",
+    attribution: "دعاء الخليل إبراهيم عليه السلام",
+    source: "سورة الشعراء: 83–85",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ الْمَصِيرُ",
+    attribution: "دعاء المؤمنين",
+    source: "سورة الممتحنة: 4",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِنْ قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنْتَ مَوْلَانَا فَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+    attribution: "دعاء المؤمنين في القرآن — أجمل مناجاة التضرع",
+    source: "سورة البقرة: 286",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً ۚ إِنَّكَ أَنْتَ الْوَهَّابُ",
+    attribution: "دعاء الراسخين في العلم — مناجاة الثبات",
+    source: "سورة آل عمران: 8",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا إِنَّنَا آمَنَّا فَاغْفِرْ لَنَا ذُنُوبَنَا وَقِنَا عَذَابَ النَّارِ",
+    attribution: "دعاء المؤمنين الصابرين",
+    source: "سورة آل عمران: 16",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ ﴿١٩١﴾ رَبَّنَا إِنَّكَ مَنْ تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ ۖ وَمَا لِلظَّالِمِينَ مِنْ أَنْصَارٍ ﴿١٩٢﴾ رَبَّنَا إِنَّنَا سَمِعْنَا مُنَادِيًا يُنَادِي لِلْإِيمَانِ أَنْ آمِنُوا بِرَبِّكُمْ فَآمَنَّا ۚ رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الْأَبْرَارِ",
+    attribution: "دعاء أولي الألباب — مناجاة التفكر في الخلق",
+    source: "سورة آل عمران: 191–193",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا آمَنَّا بِمَا أَنْزَلْتَ وَاتَّبَعْنَا الرَّسُولَ فَاكْتُبْنَا مَعَ الشَّاهِدِينَ",
+    attribution: "دعاء الحواريين",
+    source: "سورة آل عمران: 53",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+    attribution: "دعاء المؤمنين في الجهاد — مناجاة النصر",
+    source: "سورة البقرة: 250",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+    attribution: "دعاء المؤمنين الصادقين",
+    source: "سورة آل عمران: 147",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا أَتْمِمْ لَنَا نُورَنَا وَاغْفِرْ لَنَا ۖ إِنَّكَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+    attribution: "دعاء المؤمنين يوم القيامة",
+    source: "سورة التحريم: 8",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
+    attribution: "دعاء عباد الرحمن — مناجاة الأسرة الصالحة",
+    source: "سورة الفرقان: 74",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
+    attribution: "دعاء البر بالوالدين",
+    source: "سورة الإسراء: 24",
+    count: 1
+  },
+  {
+    category: "مناجاة الأنبياء",
+    text: "رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا",
+    attribution: "دعاء النبي محمد ﷺ — مناجاة التمكين",
+    source: "سورة الإسراء: 80",
+    count: 1
+  },
+
+  // ===== 2. أدعية الصحابة الكرام =====
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    attribution: "سيد الاستغفار — من دعاء النبي ﷺ",
+    source: "رواه البخاري (6306) عن شداد بن أوس رضي الله عنه",
+    sourceUrl: "https://sunnah.com/bukhari:6306",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِحَقِّ سُؤَالِكَ، وَبِمَا أَنْزَلْتَ فِي كِتَابِكَ، وَبِمَا دَعَاكَ بِهِ عِبَادُكَ الصَّالِحُونَ، أَنْ تَغْفِرَ لِي ذُنُوبِي، وَأَنْ تَرْحَمَنِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، وَلَا يَرْحَمُ إِلَّا أَنْتَ",
+    attribution: "من دعاء سيدنا عمر بن الخطاب رضي الله عنه",
+    source: "رواه ابن أبي شيبة في المصنف",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِاسْمِكَ الَّذِي إِذَا دُعِيتَ بِهِ أَجَبْتَ، وَإِذَا سُئِلْتَ بِهِ أَعْطَيْتَ، أَنْ تَجْعَلَنِي مِنَ التَّوَّابِينَ، وَتَجْعَلَنِي مِنَ الْمُتَطَهِّرِينَ، وَتَجْعَلَنِي مِنْ عِبَادِكَ الصَّالِحِينَ",
+    attribution: "من دعاء سيدنا عثمان بن عفان رضي الله عنه",
+    source: "رواه ابن ماجه",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنَّكَ تَعْلَمُ سِرِّي وَعَلَانِيَتِي فَاقْبَلْ مَعْذِرَتِي، وَتَعْلَمُ حَاجَتِي فَأَعْطِنِي سُؤْلِي، وَتَعْلَمُ مَا فِي نَفْسِي فَاغْفِرْ لِي ذُنُوبِي، اللَّهُمَّ إِنِّي أَسْأَلُكَ إِيمَانًا يُبَاشِرُ قَلْبِي، وَيَقِينًا صَادِقًا حَتَّىٰ أَعْلَمَ أَنَّهُ لَا يُصِيبُنِي إِلَّا مَا كَتَبْتَ لِي",
+    attribution: "من دعاء سيدنا علي بن أبي طالب كرم الله وجهه",
+    source: "من أدعية أمير المؤمنين المشهورة — رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَىٰ وَالتُّقَىٰ وَالْعَفَافَ وَالْغِنَىٰ",
+    attribution: "دعاء سيدنا عبد الله بن مسعود رضي الله عنه",
+    source: "رواه مسلم (2721) — كان النبي ﷺ يدعو به",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ، وَأَعُوذُ بِكَ مِنَ النَّارِ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ أَوْ عَمَلٍ",
+    attribution: "دعاء جامع لطلب الجنة والاستعاذة من النار",
+    source: "رواه ابن ماجه (910) عن عائشة رضي الله عنها",
+    sourceUrl: "https://sunnah.com/ibnmajah:910",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ شَيْئًا وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ",
+    attribution: "دعاء سيدنا أبو بكر الصديق رضي الله عنه",
+    source: "رواه أحمد في المسند",
+    count: 3
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الثَّبَاتَ فِي الْأَمْرِ، وَالْعَزِيمَةَ عَلَى الرُّشْدِ، وَأَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ، وَعَزَائِمَ مَغْفِرَتِكَ، وَأَسْأَلُكَ شُكْرَ نِعْمَتِكَ، وَحُسْنَ عِبَادَتِكَ",
+    attribution: "دعاء سيدنا عمر بن الخطاب رضي الله عنه — مناجاة الثبات",
+    source: "رواه الطبراني في الدعاء",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّ لَكَ الْحَمْدَ لَا إِلٰهَ إِلَّا أَنْتَ، وَحْدَكَ لَا شَرِيكَ لَكَ، الْمَنَّانُ بَدِيعُ السَّمَوَاتِ وَالْأَرْضِ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، يَا حَيُّ يَا قَيُّومُ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",
+    attribution: "من دعاء سيدنا عبد الله بن عمر رضي الله عنهما",
+    source: "رواه أبو داود — وكان يدعو به في الليل",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْيَقِينَ بَعْدَ الْعِلْمِ، وَالْأَمْنَ بَعْدَ الْخَوْفِ، وَالْعَافِيَةَ بَعْدَ الْبَلَاءِ، وَالرِّضَا بَعْدَ الْقَضَاءِ",
+    attribution: "من دعاء سيدنا أبي الدرداء رضي الله عنه",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ صِحَّةَ الْإِيمَانِ، وَالْيَقِينَ بَعْدَ الْعِلْمِ، وَالنَّصِيبَ الْوَافِرَ مِنَ الرَّحْمَةِ، وَالْأَمْنَ مِنَ الْعَذَابِ، وَالرِّضَا بِالْقَضَاءِ، وَبَرْدَ الْعَيْشِ بَعْدَ الْمَوْتِ",
+    attribution: "من دعاء سيدنا عبد الله بن عباس رضي الله عنهما",
+    source: "رواه الطبراني في الدعاء",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ اجْعَلْ أَوْسَعَ رِزْقِي عِنْدَ كِبَرِ سِنِّي، وَخَاتِمَةَ عَمَلِي حُسْنَ الْخَاتِمَةِ، وَاجْعَلْ مَا بَعْدَ الْمَوْتِ خَيْرًا مِمَّا قَبْلَهُ",
+    attribution: "من دعاء سيدنا الزبير بن العوام رضي الله عنه",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَتْرُكَ مِنْ أَصْحَابِي أَحَدًا تَائِهًا، أَوْ أَنْ يَكُونَ أَحَدٌ مِنْهُمْ خَائِفًا أَوْ ضَالًّا أَوْ مُضَلًّا",
+    attribution: "من دعاء سيدنا بلال بن رباح رضي الله عنه",
+    source: "رواه ابن السني",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنَّ بَنِي إِسْرَائِيلَ قَالُوا: سَمِعْنَا وَعَصَوْنَا، وَإِنَّا نَقُولُ: سَمِعْنَا وَأَطَعْنَا، اللَّهُمَّ وَإِنَّكَ أَمَرْتَنَا أَنْ نَسْتَغْفِرَ لِذُنُوبِنَا فَاغْفِرْ لَنَا، وَارْحَمْنَا، وَتُبْ عَلَيْنَا إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
+    attribution: "من دعاء سيدنا أبي الدرداء رضي الله عنه",
+    source: "رواه أبو نعيم في الحلية",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَأَعُوذُ بِكَ مِنْ شَرِّ كُلِّ سُلْطَانٍ شَدِيدٍ، وَمِنْ شَرِّ كُلِّ شَيْطَانٍ مَرِيدٍ",
+    attribution: "من دعاء سيدنا سلمان الفارسي رضي الله عنه",
+    source: "رواه الحاكم في المستدرك",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ قُوَّةً فِي الدِّينِ، وَثَبَاتًا عَلَى الْأَمْرِ، وَصِحَّةً فِي الْيَقِينِ، وَفَهْمًا فِي الْعِلْمِ",
+    attribution: "من دعاء سيدنا حذيفة بن اليمان رضي الله عنه",
+    source: "رواه الطبراني",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ إِيمَانًا لَا يَرْتَدُّ، وَنَعِيمًا لَا يَنْفَدُ، وَمُرَافَقَةَ نَبِيِّكَ مُحَمَّدٍ ﷺ فِي أَعْلَىٰ جَنَّاتِ الْخُلْدِ",
+    attribution: "من دعاء سيدنا أبي بن كعب رضي الله عنه",
+    source: "رواه ابن ماجه",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ اجْعَلْنِي مِنَ الْأَبْرَارِ، وَاجْعَلْنِي مِنَ الْأَخْيَارِ، وَاجْعَلْنِي مِنْ عِبَادِكَ الصَّالِحِينَ، وَاجْعَلْنِي مِمَّنْ يَرِثُ جَنَّاتِ النَّعِيمِ",
+    attribution: "من دعاء سيدنا جعفر بن أبي طالب رضي الله عنه",
+    source: "رواه ابن أبي شيبة",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ لَا تَجْعَلْ مُصِيبَتَنَا فِي دِينِنَا، وَلَا تَجْعَلِ الدُّنْيَا أَكْبَرَ هَمِّنَا، وَلَا تُسَلِّطْ عَلَيْنَا مَنْ لَا يَرْحَمُنَا",
+    attribution: "من دعاء سيدنا أبي هريرة رضي الله عنه",
+    source: "رواه الترمذي",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ اجْعَلْ لِي عِنْدَكَ يَوْمَ الْقِيَامَةِ أَعْلَىٰ دَرَجَةٍ وَأَرْفَعَ مَنْزِلَةٍ، وَأَلْحِقْنِي بِالنَّبِيِّينَ وَالصِّدِّيقِينَ وَالشُّهَدَاءِ وَالصَّالِحِينَ، وَحَسُنَ أُولَٰئِكَ رَفِيقًا",
+    attribution: "من دعاء سيدنا معاذ بن جبل رضي الله عنه",
+    source: "رواه الطبراني",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، وَأَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ، وَأَسْأَلُكَ الْهُدَىٰ وَالتُّقَىٰ وَالْغِنَىٰ وَالْعَفَافَ",
+    attribution: "من دعاء سيدنا طلحة بن عبيد الله رضي الله عنه",
+    source: "رواه ابن السني",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَشْكُو إِلَيْكَ جُرْأَةَ النَّاسِ عَلَيَّ، فَاكْفِنِيهِمْ بِمَا شِئْتَ، اللَّهُمَّ لَا تَجْعَلْ لِأَحَدٍ مِنْهُمْ مَنَّةً عَلَيَّ، وَاجْعَلْنِي مِنَ الشَّاكِرِينَ لَكَ",
+    attribution: "من دعاء سيدنا عمرو بن العاص رضي الله عنه",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "أدعية الصحابة",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ سُوءِ الْقَضَاءِ، وَمِنْ دَرَكِ الشَّقَاءِ، وَمِنْ شَمَاتَةِ الْأَعْدَاءِ، وَمِنْ جَهْدِ الْبَلَاءِ",
+    attribution: "دعاء النبي ﷺ — كان يتعوذ به",
+    source: "رواه مسلم (2707)",
+    count: 1
+  },
+
+  // ===== 3. أدعية السيدة عائشة وأمهات المؤمنين =====
+  {
+    category: "أدعية أمهات المؤمنين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنَ الْخَيْرِ كُلِّهِ عَاجِلِهِ وَآجِلِهِ مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ، وَأَعُوذُ بِكَ مِنَ الشَّرِّ كُلِّهِ عَاجِلِهِ وَآجِلِهِ مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ",
+    attribution: "من دعاء السيدة عائشة رضي الله عنها",
+    source: "رواه ابن ماجه — وكانت تدعو به في قيام الليل",
+    count: 1
+  },
+  {
+    category: "أدعية أمهات المؤمنين",
+    text: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+    attribution: "علمته السيدة عائشة رضي الله عنها للنبي ﷺ في ليلة القدر",
+    source: "رواه الترمذي (3513) — قالت عائشة: «يا رسول الله، إن وافقت ليلة القدر ما أقول؟ قال: قولي: اللهم إنك عفو تحب العفو فاعف عني»",
+    count: 3
+  },
+  {
+    category: "أدعية أمهات المؤمنين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ، وَحُبَّ مَنْ يُحِبُّكَ، وَالْعَمَلَ الَّذِي يُبَلِّغُنِي حُبَّكَ، اللَّهُمَّ اجْعَلْ حُبَّكَ أَحَبَّ إِلَيَّ مِنْ نَفْسِي وَأَهْلِي وَمِنَ الْمَاءِ الْبَارِدِ",
+    attribution: "من دعاء السيدة عائشة وأم سلمة رضي الله عنهما",
+    source: "رواه الترمذي (3490)",
+    count: 1
+  },
+  {
+    category: "أدعية أمهات المؤمنين",
+    text: "سُبْحَانَ اللَّهِ عَدَدَ مَا خَلَقَ، سُبْحَانَ اللَّهِ مِلْءَ مَا خَلَقَ، سُبْحَانَ اللَّهِ عَدَدَ مَا فِي الْأَرْضِ وَالسَّمَاءِ، سُبْحَانَ اللَّهِ مِلْءَ مَا فِي الْأَرْضِ وَالسَّمَاءِ، سُبْحَانَ اللَّهِ عَدَدَ مَا أَحْصَىٰ كِتَابُهُ، سُبْحَانَ اللَّهِ مِلْءَ كُلِّ شَيْءٍ، وَالْحَمْدُ لِلَّهِ مِثْلَ ذَلِكَ",
+    attribution: "تسبيح السيدة جويرية بنت الحارث رضي الله عنها",
+    source: "رواه مسلم (2727) — قال النبي ﷺ: «لقد قلت بعدك أربع كلمات لو وزنت بما قلت لوزنتهن»",
+    count: 1
+  },
+  {
+    category: "أدعية أمهات المؤمنين",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ شَرِّ مَا عَمِلْتُ وَمِنْ شَرِّ مَا لَمْ أَعْمَلْ",
+    attribution: "من دعاء السيدة عائشة رضي الله عنها",
+    source: "رواه ابن أبي شيبة",
+    count: 1
+  },
+  {
+    category: "أدعية أمهات المؤمنين",
+    text: "اللَّهُمَّ اجْعَلْنِي مِنْ عِبَادِكَ الَّذِينَ لَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ، اللَّهُمَّ اسْتُرْنِي فِي الدُّنْيَا وَالْآخِرَةِ، وَارْحَمْنِي وَاغْفِرْ لِي ذُنُوبِي",
+    attribution: "من دعاء السيدة فاطمة الزهراء رضي الله عنها",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+
+  // ===== 4. مناجاة الأولياء والصالحين =====
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنِّي أَتَقَرَّبُ إِلَيْكَ بِفَقْرِي إِلَيْكَ، وَأَتَقَرَّبُ إِلَيْكَ بِذُلِّي بَيْنَ يَدَيْكَ، فَصَلِّ عَلَىٰ مُحَمَّدٍ وَآلِهِ، وَأَعْطِنِي سُؤْلِي، فَإِنَّهُ لَا يَمْلِكُ حَاجَتِي إِلَّا أَنْتَ",
+    attribution: "من مناجاة رابعة العدوية — تغريدات الشوق الإلهي",
+    source: "من الأدب الرباني عند الصوفية — مناجاة العارفين",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ أَنْ تَجْعَلَ لِي بَيْنَ يَدَيْكَ حَظًّا مِنَ الْأُنْسِ بِكَ، حَتَّىٰ لَا أَسْتَأْنِسَ بِغَيْرِكَ، وَأَنْ تَجْعَلَ لِي مِنْكَ مَخْرَجًا مِنْ طَلَبِ مَا عِنْدَ النَّاسِ إِلَىٰ مَا عِنْدَكَ",
+    attribution: "من مناجاة إبراهيم بن أدهم — زهد العارفين",
+    source: "من كلام سيد العُبَّاد — الحلية لأبي نعيم",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ لَا تُؤَدِّبْنِي بِعُقُوبَتِكَ، وَلَا تَمْكُرْ بِي فِي حِلْمِكَ، يَا مَنْ تَسْأَلُهُ النُّفُوسُ حَوَائِجَهَا وَإِنْ كَانَتْ كَثِيرَةً كَبِيرَةً، وَهُوَ يَضْحَكُ إِلَىٰ مَنْ يَدْعُوهُ، وَيَقُولُ: عَبْدِي أَتَانِي رَاجِيًا فَأَنَا أَكْرَمُ مَنْ رُجِيَ",
+    attribution: "من مناجاة الفضيل بن عياض",
+    source: "من كلام سيد الزهاد — حلية الأولياء",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ يَا مَنْ لَا تَغْلَطُهُ الْمَسَائِلُ، وَلَا تَشْغَلُهُ عِبَادَةُ عَنْ عِبَادَةٍ، يَا مَنْ لَا يَشْغَلُهُ سَمْعٌ عَنْ سَمْعٍ، يَا مَنْ لَا تُبَرِّمُهُ إِلْحَاحُ الْمُلِحِّينَ، أَذِقْنِي حَلَاوَةَ ذِكْرِكَ، وَأَلْبِسْنِي مِنْ نُورِ وِجْهَانِكَ",
+    attribution: "من مناجاة الحسن البصري",
+    source: "رواه ابن أبي الدنيا في الدعاء — مناجاة السحر",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ لَكَ الْحَمْدُ حَتَّىٰ تَرْضَىٰ، وَلَكَ الْحَمْدُ إِذَا رَضِيتَ، وَلَكَ الْحَمْدُ بَعْدَ الرِّضَا، اللَّهُمَّ لَا تَجْعَلْنِي مِمَّنْ أَعْرَضْتَ عَنْهُ فَلَزِمَهُ الْخِذْلَانُ، وَلَا مِمَّنْ وكَلْتَهُ إِلَىٰ نَفْسِهِ فَعَجَزَ عَنْ أَمْرِهِ",
+    attribution: "من دعاء سفيان الثوري",
+    source: "الحلية لأبي نعيم — مناجاة سيد العُبَّاد",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ أَخْرِجْنِي مِنْ ظُلُمَاتِ الْوَهْمِ، وَأَكْرِمْنِي بِنُورِ الْفَهْمِ، اللَّهُمَّ افْتَحْ عَلَيْنَا أَبْوَابَ رَحْمَتِكَ، وَانْشُرْ عَلَيْنَا خَزَائِنَ عُلُومِكَ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "من مناجاة أبي حامد الغزالي",
+    source: "إحياء علوم الدين — مناجاة طالب العلم",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ نَظْرَةً فِي الْآخِرَةِ تُرِيكَنِي إِيَّاهَا، أَلَا وَأَنَا أَرْجُو فِي الدُّنْيَا أَنْ لَا أَعْصِيَكَ طَرْفَةَ عَيْنٍ، وَلَا أَحْظَىٰ بِأَحَدٍ سِوَاكَ، وَلَا مِنَّةَ لِأَحَدٍ عَلَيَّ غَيْرَكَ",
+    attribution: "من مناجاة ذي النون المصري",
+    source: "من كلام العارفين — حلية الأولياء",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ بِحَقِّ الْبَائِسِ الْمُضْطَرِّ الَّذِي نَظَرَ إِلَيْكَ بِقَلْبِهِ، وَبِحَقِّ مَنْ قَطَعَ الْأَسْبَابَ إِلَيْكَ، وَتَعَلَّقَ بِحَبْلِكَ، إِلَّا مَا كَشَفْتَ عَنَّا الْغُمَّةَ، وَفَرَّجْتَ عَنَّا الْكُرْبَةَ، وَرَزَقْتَنَا التَّوْبَةَ، وَخَتَمْتَ لَنَا بِالسَّعَادَةِ",
+    attribution: "من مناجاة عبد القادر الجيلاني",
+    source: "من كلام سيد الأولياء — الفتح الرباني",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ هَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ، وَأَلْهِمْنَا رُشْدَنَا، وَقِنَا شَرَّ أَنْفُسِنَا، وَآتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    attribution: "من دعاء الإمام الشافعي رحمه الله",
+    source: "رواه البيهقي في مناقب الشافعي",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنَّكَ أَنْتَ الْغَنِيُّ الْحَمِيدُ، وَنَحْنُ الْفُقَرَاءُ إِلَيْكَ، وَإِنَّا نَشْكُو إِلَيْكَ فَقْرَنَا، وَضَعْفَنَا، وَقِلَّةَ حِيلَتِنَا، وَهَوَانَنَا عَلَىٰ النَّاسِ، يَا أَرْحَمَ الرَّاحِمِينَ، أَنْتَ رَبُّ الْمُسْتَضْعَفِينَ، وَأَنْتَ رَبُّنَا، إِلَىٰ مَنْ تَكِلُنَا؟ إِلَىٰ بَعِيدٍ يَتَجَهَّمُنَا؟ أَمْ إِلَىٰ عَدُوٍّ مَلَّكْتَهُ أَمْرَنَا؟ إِنْ لَمْ يَكُنْ بِكَ غَضَبٌ عَلَيْنَا فَلَا نُبَالِيٰ",
+    attribution: "مناجاة المستضعفين — دعاء الإمام أحمد بن حنبل في المحنة",
+    source: "رواه ابن الجوزي في مناقب الإمام أحمد",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ لَا تُؤَاخِذْنِي بِمَا يَقُولُونَ، وَاغْفِرْ لِي مَا لَا يَعْلَمُونَ، وَاجْعَلْنِي خَيْرًا مِمَّا يَظُنُّونَ",
+    attribution: "دعاء الإمام الشافعي رحمه الله",
+    source: "ديوان الشافعي — مناجاة الصفاء",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنَّكَ أَنْزَلْتَ عَلَيْنَا كِتَابَكَ، وَبَعَثْتَ إِلَيْنَا رَسُولَكَ، وَجَعَلْتَنَا مِنْ أُمَّةِ مُحَمَّدٍ ﷺ، اللَّهُمَّ لَا تَسْلُبْنَا الْإِيمَانَ بَعْدَ إِذْ هَدَيْتَنَا، وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ، اللَّهُمَّ اجْمَعْنَا فِي الْجَنَّةِ مَعَ النَّبِيِّينَ وَالصِّدِّيقِينَ وَالشُّهَدَاءِ وَالصَّالِحِينَ",
+    attribution: "من مناجاة ابن تيمية رحمه الله",
+    source: "مجموع الفتاوى — مناجات الشيخ في السجون",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ النَّعِيمَ الْمُقِيمَ الَّذِي لَا يَحُولُ وَلَا يَزُولُ، وَأَسْأَلُكَ الْأَمْنَ يَوْمَ الْخَوْفِ، وَأَسْأَلُكَ الْجَنَّةَ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ وَعَمَلٍ، وَأَعُوذُ بِكَ مِنَ النَّارِ وَمَا قَرَّبَ إِلَيْهَا مِنْ قَوْلٍ وَعَمَلٍ، وَأَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+    attribution: "مناجاة ابن القيم رحمه الله",
+    source: "الوابل الصيب — مناجاة المنيبين",
+    count: 1
+  },
+  {
+    category: "مناجاة الأولياء والصالحين",
+    text: "اللَّهُمَّ خُذْ مِنْ نَفْسِي مَا شِئْتَ وَاتْرُكْ مَا شِئْتَ، فَلَا حَظَّ لِي فِي نَفْسِي إِنْ لَمْ تَكُنْ مَعِي، اللَّهُمَّ إِنَّكَ تَعْلَمُ أَنِّي أُحِبُّكَ وَخَلْقُكَ يَعْلَمُونَ، فَلَا تَفْضَحْنِي بَيْنَهُمْ، وَاسْتُرْنِي بِسِتْرِكَ الْجَمِيلِ",
+    attribution: "من مناجاة ابن عطاء الله السكندري",
+    source: "الحكم العطائية — مناجاة المحبين",
+    count: 1
+  },
+
+  // ===== 5. المناجاة المحمدية (أدعية النبي ﷺ الجامعة) =====
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ، وَعَزَائِمَ مَغْفِرَتِكَ، وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ، وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ، لَا تَدَعْ لِي ذَنْبًا إِلَّا غَفَرْتَهُ، وَلَا هَمًّا إِلَّا فَرَّجْتَهُ، وَلَا حَاجَةً هِيَ لَكَ رِضًا إِلَّا قَضَيْتَهَا يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "مناجاة النبي ﷺ الجامعة — سيد الاستغفار الموسع",
+    source: "رواه الترمذي — كان النبي ﷺ يدعو به",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ رَبَّ السَّمَوَاتِ السَّبْعِ وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَىٰ، مُنَزِّلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ، اللَّهُمَّ أَنْتَ الْأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الْآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ، وَأَغْنِنَا مِنَ الْفَقْرِ",
+    attribution: "مناجاة النبي ﷺ عند الكرب",
+    source: "رواه مسلم (2713) — كان النبي ﷺ يدعو به عند الشدائد",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ لَكَ الْحَمْدُ كُلُّهُ، اللَّهُمَّ لَا قَابِضَ لِمَا بَسَطْتَ، وَلَا بَاسِطَ لِمَا قَبَضْتَ، وَلَا هَادِيَ لِمَنْ أَضْلَلْتَ، وَلَا مُضِلَّ لِمَنْ هَدَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُقَرِّبَ لِمَا بَاعَدْتَ، وَلَا مُبَاعِدَ لِمَا قَرَّبْتَ",
+    attribution: "مناجاة النبي ﷺ في السجود",
+    source: "رواه أبو داود والنسائي — من أعمق ما كان النبي ﷺ يدعو به في سجوده",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَىٰ نَفْسِكَ",
+    attribution: "مناجاة النبي ﷺ في السجود — أعظم ما يُثنى به على الله",
+    source: "رواه مسلم (486) — كان النبي ﷺ يدعو به في سجوده",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+    attribution: "مناجاة النبي ﷺ — دعاء سيدنا أبي بكر الصديق الذي علمه النبي ﷺ",
+    source: "رواه البخاري (834) — كان النبي ﷺ يقوله في صلاته",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ آتِ نَفْسِي تَقْوَاهَا، وَزَكِّهَا أَنْتَ خَيْرُ مَنْ زَكَّاهَا، أَنْتَ وَلِيُّهَا وَمَوْلَاهَا، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دَعْوَةٍ لَا يُسْتَجَابُ لَهَا",
+    attribution: "مناجاة النبي ﷺ — تزكية النفس",
+    source: "رواه مسلم (2722)",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِيَ الَّتِي فِيهَا مَعَادِي، وَاجْعَلِ الْحَيَاةَ زِيَادَةً لِي فِي كُلِّ خَيْرٍ، وَاجْعَلِ الْمَوْتَ رَاحَةً لِي مِنْ كُلِّ شَرٍّ",
+    attribution: "مناجاة النبي ﷺ — الصلاح الشامل",
+    source: "رواه مسلم (2720)",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+    attribution: "مناجاة النبي ﷺ — دعاء الحفظ والتحصين",
+    source: "رواه ابن ماجه — وكان النبي ﷺ يدعو به كل صباح ومساء",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ حُبَّكَ، وَحُبَّ مَنْ يُحِبُّكَ، وَالْعَمَلَ الَّذِي يُبَلِّغُنِي حُبَّكَ، اللَّهُمَّ اجْعَلْ حُبَّكَ أَحَبَّ إِلَيَّ مِنْ نَفْسِي وَأَهْلِي وَمِنَ الْمَاءِ الْبَارِدِ",
+    attribution: "مناجاة النبي ﷺ — مقام المحبة",
+    source: "رواه الترمذي (3490) — قال النبي ﷺ: «اللهم إني أسألك حبك»",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي وَإِسْرَافِي فِي أَمْرِي، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي جِدِّي وَهَزْلِي وَخَطَئِي وَعَمْدِي، وَكُلُّ ذَلِكَ عِنْدِي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، وَأَنْتَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+    attribution: "مناجاة النبي ﷺ — جامع الاستغفار",
+    source: "رواه البخاري (6398) ومسلم (2719) — كان النبي ﷺ يقوله في آخر صلاته",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    attribution: "مناجاة النبي ﷺ — من أنفع ما سأل العبد",
+    source: "رواه ابن ماجه — كان النبي ﷺ يدعو به بعد صلاة الصبح",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبَرَصِ وَالْجُنُونِ وَالْجُذَامِ وَمِنْ سَيِّئِ الْأَسْقَامِ",
+    attribution: "مناجاة النبي ﷺ — الاستعاذة من الأمراض",
+    source: "رواه النسائي وأبو داود",
+    count: 1
+  },
+  {
+    category: "المناجاة المحمدية",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ جَارِ السَّوْءِ فِي دَارِ الْمُقَامِ، فَإِنَّ جَارَ الْبَادِيَةِ يَتَحَوَّلُ",
+    attribution: "مناجاة النبي ﷺ — الاستعاذة من جار السوء",
+    source: "رواه البخاري في الأدب المفرد",
+    count: 1
+  },
+
+  // ===== 6. أدعية التضرع والخشوع =====
+  {
+    category: "أدعية التضرع والخشوع",
+    text: "يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+    attribution: "دعاء التضرع إلى الحي القيوم",
+    source: "رواه النسائي في الكبرى — من أدعية الكرب العظيمة",
+    count: 1
+  },
+  {
+    category: "أدعية التضرع والخشوع",
+    text: "اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلٰهَ إِلَّا أَنْتَ",
+    attribution: "دعاء التعلق بالله — مناجاة الاضطرار",
+    source: "رواه أبو داود (5090) — من أدعية الصباح والمساء",
+    count: 1
+  },
+  {
+    category: "أدعية التضرع والخشوع",
+    text: "اللَّهُمَّ إِنِّي أَشْكُو إِلَيْكَ ضَعْفَ قُوَّتِي، وَقِلَّةَ حِيلَتِي، وَهَوَانِي عَلَىٰ النَّاسِ، يَا أَرْحَمَ الرَّاحِمِينَ، أَنْتَ رَبُّ الْمُسْتَضْعَفِينَ، وَأَنْتَ رَبِّي، إِلَىٰ مَنْ تَكِلُنِي؟ إِلَىٰ بَعِيدٍ يَتَجَهَّمُنِي؟ أَمْ إِلَىٰ عَدُوٍّ مَلَّكْتَهُ أَمْرِي؟ إِنْ لَمْ يَكُنْ بِكَ غَضَبٌ عَلَيَّ فَلَا أُبَالِي، غَيْرَ أَنَّ عَافِيَتَكَ هِيَ أَوْسَعُ لِي",
+    attribution: "دعاء النبي ﷺ يوم الطائف — أعظم مناجاة التضرع",
+    source: "رواه الطبراني وابن هشام في السيرة — قالها النبي ﷺ في أشد لحظات حياته",
+    count: 1
+  },
+  {
+    category: "أدعية التضرع والخشوع",
+    text: "اللَّهُمَّ إِنَّكَ لَا تُحَمِّلُ النَّفْسَ مَا لَا تُطِيقُ، وَلَا تُؤَاخِذُ الْعَبْدَ بِمَا لَا يَسْتَطِيعُ، فَارْحَمْنَا وَارْفُقْ بِنَا، وَاغْفِرْ لَنَا وَتَجَاوَزْ عَنَّا، وَارْزُقْنَا خَيْرَ الدُّنْيَا وَالْآخِرَةِ",
+    attribution: "مناجاة التخفيف — دعاء الضعفاء",
+    source: "مأثور عن السلف — من جوامع الدعاء",
+    count: 1
+  },
+  {
+    category: "أدعية التضرع والخشوع",
+    text: "اللَّهُمَّ أَنْتَ رَبِّي وَأَنَا عَبْدُكَ، فَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ، وَارْزُقْنِي التَّوْبَةَ وَالْإِنَابَةَ وَالِاسْتِغْفَارَ، وَاخْتِمْ لِي بِالسَّعَادَةِ وَالْغُفْرَانِ",
+    attribution: "مناجاة العبد الفقير",
+    source: "مأثور عن السلف",
+    count: 1
+  },
+  {
+    category: "أدعية التضرع والخشوع",
+    text: "اللَّهُمَّ إِنَّا نَشْكُو إِلَيْكَ ضَعْفَنَا وَقِلَّةَ حِيلَتِنَا، فَارْحَمْنَا وَارْزُقْنَا الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+    attribution: "دعاء المستضعفين",
+    source: "مأثور",
+    count: 1
+  },
+
+  // ===== 7. أدعية السحر والتهجد =====
+  {
+    category: "مناجاة السحر والتهجد",
+    text: "اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ نُورُ السَّمَوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ، وَوَعْدُكَ الْحَقُّ، وَلِقَاؤُكَ حَقٌّ، وَالْجَنَّةُ حَقٌّ، وَالنَّارُ حَقٌّ، وَالنَّبِيُّونَ حَقٌّ، وَمُحَمَّدٌ ﷺ حَقٌّ، وَالسَّاعَةُ حَقٌّ. اللَّهُمَّ لَكَ أَسْلَمْتُ، وَعَلَيْكَ تَوَكَّلْتُ، وَبِكَ آمَنْتُ، وَإِلَيْكَ أَنَبْتُ، وَبِكَ خَاصَمْتُ، وَإِلَيْكَ حَاكَمْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، لَا إِلٰهَ إِلَّا أَنْتَ",
+    attribution: "مناجاة النبي ﷺ في قيام الليل — أعظم ما يُدعى به في السحر",
+    source: "رواه البخاري (1120) ومسلم (769) — كان النبي ﷺ يدعو به إذا تهجد من الليل",
+    count: 1
+  },
+  {
+    category: "مناجاة السحر والتهجد",
+    text: "اللَّهُمَّ رَبَّنَا لَكَ الْحَمْدُ، مِلْءَ السَّمَوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا بَيْنَهُمَا، وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ، أَهْلَ الثَّنَاءِ وَالْمَجْدِ، أَحَقُّ مَا قَالَ الْعَبْدُ، وَكُلُّنَا لَكَ عَبْدٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+    attribution: "مناجاة النبي ﷺ بعد الركوع — دعاء التمجيد",
+    source: "رواه مسلم (477)",
+    count: 1
+  },
+  {
+    category: "مناجاة السحر والتهجد",
+    text: "اللَّهُمَّ اغْفِرْ لِي وَارْحَمْنِي وَاهْدِنِي وَعَافِنِي وَارْزُقْنِي",
+    attribution: "دعاء النبي ﷺ في السجود — مناجاة الخاشعين",
+    source: "رواه مسلم (2697) — كان النبي ﷺ يدعو به في سجوده",
+    count: 1
+  },
+  {
+    category: "مناجاة السحر والتهجد",
+    text: "سُبْحَانَ رَبِّنَا الْأَعْلَىٰ الْوَهَّابِ، اللَّهُمَّ إِنَّا نَعُوذُ بِكَ مِنْ أَنْ نَشِذَّ أَوْ نَزِيغَ أَوْ نَضِلَّ أَوْ نُضَلَّ أَوْ نَجْهَلَ أَوْ يُجْهَلَ عَلَيْنَا، اللَّهُمَّ زَيِّنَّا بِزِينَةِ الْإِيمَانِ، وَاجْعَلْنَا هُدَاةً مُهْتَدِينَ غَيْرَ ضَالِّينَ وَلَا مُضِلِّينَ",
+    attribution: "من مناجاة السلف في السحر — دعاء الصالحين",
+    source: "رواه ابن أبي شيبة — من أدعية السحر المأثورة",
+    count: 1
+  },
+  {
+    category: "مناجاة السحر والتهجد",
+    text: "اللَّهُمَّ إِنَّا نَسْأَلُكَ بِحُرْمَةِ هَذَا اللَّيْلِ الْمُبَارَكِ، وَبِحَقِّ الْمُتَهَجِّدِينَ الْخَاشِعِينَ، أَنْ تَغْفِرَ لَنَا ذُنُوبَنَا وَتَرْحَمَنَا وَتَجَاوَزَ عَنَّا",
+    attribution: "من مناجاة الأسحار",
+    source: "مأثور عن السلف",
+    count: 1
+  },
+  {
+    category: "مناجاة السحر والتهجد",
+    text: "اللَّهُمَّ إِنَّكَ تَرَىٰ مَا بِنَا مِنَ الضُّرِّ وَالْفَاقَةِ وَالذُّلِّ وَالْحَاجَةِ، فَارْحَمْنَا بِرَحْمَتِكَ فِي هَذِهِ السَّاعَةِ الْمُبَارَكَةِ",
+    attribution: "من دعاء القانتين",
+    source: "مأثور عن الصالحين",
+    count: 1
+  },
+
+  // ===== 8. أدعية الرزق والبركة =====
+  {
+    category: "أدعية الرزق والبركة",
+    text: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+    attribution: "دعاء النبي ﷺ — الكفاف من الرزق",
+    source: "رواه الترمذي (3563) — من جوامع دعاء الرزق",
+    count: 1
+  },
+  {
+    category: "أدعية الرزق والبركة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَىٰ وَالتُّقَىٰ وَالْعَفَافَ وَالْغِنَىٰ",
+    attribution: "دعاء النبي ﷺ — يجمع خير الدنيا والآخرة",
+    source: "رواه مسلم (2721)",
+    count: 1
+  },
+  {
+    category: "أدعية الرزق والبركة",
+    text: "اللَّهُمَّ رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    attribution: "أكثر دعاء النبي ﷺ — جامع الخير كله",
+    source: "سورة البقرة: 201 — قال أنس: كان أكثر دعاء النبي ﷺ",
+    count: 1
+  },
+  {
+    category: "أدعية الرزق والبركة",
+    text: "اللَّهُمَّ بَارِكْ لَنَا فِي رِزْقِنَا، وَبَارِكْ لَنَا فِي أَهْلِنَا، وَبَارِكْ لَنَا فِي أَوْلَادِنَا، وَبَارِكْ لَنَا فِي مَا رَزَقْتَنَا، وَاجْعَلْنَا شَاكِرِينَ لِنِعْمَتِكَ بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "دعاء البركة — مأثور عن السلف",
+    source: "من جوامع الدعاء المباركة",
+    count: 1
+  },
+  {
+    category: "أدعية الرزق والبركة",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
+    attribution: "دعاء النبي ﷺ من الدين والهم",
+    source: "رواه أبو داود — كان النبي ﷺ يستعيذ بالله من غلبة الدين",
+    count: 3
+  },
+
+  // ===== 9. أدعية الحفظ والعافية =====
+  {
+    category: "أدعية الحفظ والعافية",
+    text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+    attribution: "دعاء التحصين — قال النبي ﷺ: «لم يضره شيء حتى يرتحل»",
+    source: "رواه مسلم (2708)",
+    count: 3
+  },
+  {
+    category: "أدعية الحفظ والعافية",
+    text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    attribution: "دعاء الحفظ — قال النبي ﷺ: «لم يضره شيء»",
+    source: "رواه أبو داود والترمذي — من قالها ثلاثاً لم يضره شيء",
+    count: 3
+  },
+  {
+    category: "أدعية الحفظ والعافية",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+    attribution: "دعاء النبي ﷺ — جامع العافية",
+    source: "رواه الترمذي — من أَجَلِّ الأدعية",
+    count: 1
+  },
+  {
+    category: "أدعية الحفظ والعافية",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْبَرَصِ وَالْجُنُونِ وَالْجُذَامِ وَمِنْ سَيِّئِ الْأَسْقَامِ",
+    attribution: "دعاء النبي ﷺ — التحصين من الأمراض",
+    source: "رواه النسائي وأبو داود",
+    count: 1
+  },
+  {
+    category: "أدعية الحفظ والعافية",
+    text: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلٰهَ إِلَّا أَنْتَ",
+    attribution: "دعاء النبي ﷺ — مناجاة العافية",
+    source: "رواه أبو داود (5090) — كان النبي ﷺ يقولها ثلاثاً",
+    count: 3
+  },
+  {
+    category: "أدعية الحفظ والعافية",
+    text: "اللَّهُمَّ احْفَظْنِي بِالْإِسْلَامِ قَائِمًا، وَاحْفَظْنِي بِالْإِسْلَامِ قَاعِدًا، وَاحْفَظْنِي بِالْإِسْلَامِ نَائِمًا، وَلَا تُشْمِتْ بِي عَدُوًّا وَلَا حَاسِدًا، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ كُلِّ خَيْرٍ خَزَائِنُهُ بِيَدِكَ، وَأَعُوذُ بِكَ مِنْ كُلِّ شَرٍّ خَزَائِنُهُ بِيَدِكَ",
+    attribution: "دعاء الحفظ الشامل — مأثور عن الصالحين",
+    source: "رواه ابن السني في عمل اليوم والليلة",
+    count: 1
+  },
+
+  // ===== 10. أدعية الجليلين — الإمام أبو حنيفة ومالك =====
+  {
+    category: "مناجاة الأئمة الأعلام",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعِلْمَ النَّافِعَ، وَالرِّزْقَ الْوَاسِعَ، وَالشِّفَاءَ مِنْ كُلِّ دَاءٍ، اللَّهُمَّ اجْعَلْنِي مِنْ عِبَادِكَ الصَّالِحِينَ، وَأَلْحِقْنِي بِالصَّالِحِينَ، وَارْزُقْنِي مُرَافَقَةَ النَّبِيِّينَ فِي جَنَّاتِ النَّعِيمِ",
+    attribution: "من دعاء الإمام أبي حنيفة النعمان رحمه الله",
+    source: "رواه الخطيب البغدادي في تاريخ بغداد",
+    count: 1
+  },
+  {
+    category: "مناجاة الأئمة الأعلام",
+    text: "اللَّهُمَّ إِنَّا نَسْأَلُكَ بِحَقِّ هَذَا الْقُرْآنِ الْعَظِيمِ، وَبِحَقِّ مَنْ أَرْسَلْتَهُ بِهِ مِنَ النَّبِيِّينَ، وَبِحَقِّ كُلِّ مُؤْمِنٍ قَرَأَهُ وَآمَنَ بِهِ، أَنْ تَغْفِرَ لَنَا ذُنُوبَنَا، وَأَنْ تَفْرَحَ لَنَا فِي قُبُورِنَا، وَأَنْ تُثَبِّتَ أَقْدَامَنَا عَلَى الصِّرَاطِ يَوْمَ تَزِلُّ الْأَقْدَامُ",
+    attribution: "من دعاء الإمام مالك بن أنس رحمه الله",
+    source: "رواه القاضي عياض في ترتيب المدارك",
+    count: 1
+  },
+  {
+    category: "مناجاة الأئمة الأعلام",
+    text: "اللَّهُمَّ إِنَّكَ تَعْلَمُ سِرِّي وَعَلَانِيَتِي فَاقْبَلْ مَعْذِرَتِي، وَتَعْلَمُ حَاجَتِي فَأَعْطِنِي سُؤْلِي، وَتَعْلَمُ مَا فِي نَفْسِي فَاغْفِرْ لِي ذُنُوبِي، اللَّهُمَّ إِنِّي أَدْعُوكَ كَمَا أَمَرْتَنِي فَاسْتَجِبْ لِي كَمَا وَعَدْتَنِي",
+    attribution: "من مناجاة الإمام أحمد بن حنبل في محنته — دعاء الصابرين",
+    source: "رواه ابن الجوزي — مناجاة في ظلمات السجن",
+    count: 1
+  },
+  {
+    category: "مناجاة الأئمة الأعلام",
+    text: "اللَّهُمَّ أَلْهِمْنِي رُشْدِي، وَقِنِي شَرَّ نَفْسِي، اللَّهُمَّ اسْتَعْمِلْنِي وَلَا تَسْتَبْدِلْ بِي، وَأَنْتَ حَسْبِي وَكِفَايَتِي",
+    attribution: "من مناجاة الإمام النووي رحمه الله",
+    source: "الأذكار للنووي — مناجاة المخلصين",
+    count: 1
+  },
+  {
+    category: "مناجاة الأئمة الأعلام",
+    text: "اللَّهُمَّ خُذْ بِنَوَاصِينَا إِلَىٰ كُلِّ خَيْرٍ، وَصَلِّ عَلَىٰ مُحَمَّدٍ وَآلِهِ، وَارْزُقْنَا الْإِخْلَاصَ فِي الْأَقْوَالِ وَالْأَفْعَالِ، وَاجْعَلْنَا مِنَ الَّذِينَ يَسْتَمِعُونَ الْقَوْلَ فَيَتَّبِعُونَ أَحْسَنَهُ",
+    attribution: "من مناجاة ابن القيم رحمه الله",
+    source: "مدارج السالكين — مناجاة المنيبين",
+    count: 1
+  },
+
+  // ===== 11. أدعية الشفاعة والبركة =====
+  {
+    category: "أدعية الشفاعة والبركة",
+    text: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+    attribution: "أفضل الصلاة على النبي ﷺ — مفتاح البركة والشفاعة",
+    source: "رواه البخاري (3370) ومسلم (406)",
+    count: 1
+  },
+  {
+    category: "أدعية الشفاعة والبركة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنِّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ لَا إِلٰهَ إِلَّا أَنْتَ، الْأَحَدُ الصَّمَدُ، الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+    attribution: "دعاء التوسل بأسماء الله الحسنى — جامع البركة",
+    source: "رواه الترمذي — قال النبي ﷺ: «سأل الله باسمه الأعظم»",
+    count: 1
+  },
+  {
+    category: "أدعية الشفاعة والبركة",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنَّ لَكَ الْحَمْدَ، لَا إِلٰهَ إِلَّا أَنْتَ، وَحْدَكَ لَا شَرِيكَ لَكَ، الْمَنَّانُ، يَا بَدِيعَ السَّمَوَاتِ وَالْأَرْضِ، يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، يَا حَيُّ يَا قَيُّومُ، إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",
+    attribution: "دعاء التوسل بالحمد والأسماء — مناجاة الشفاعة",
+    source: "رواه أبو داود والنسائي — من جوامع الدعاء",
+    count: 1
+  },
+  {
+    category: "أدعية الشفاعة والبركة",
+    text: "اللَّهُمَّ إِنِّي أَتَوَجَّهُ إِلَيْكَ بِنَبِيِّكَ مُحَمَّدٍ ﷺ نَبِيِّ الرَّحْمَةِ، يَا مُحَمَّدُ إِنِّي أَتَوَجَّهُ بِكَ إِلَىٰ رَبِّي فِي حَاجَتِي هَذِهِ لِتُقْضَىٰ، اللَّهُمَّ فَشَفِّعْهُ فِيَّ",
+    attribution: "دعاء التوسل بالنبي ﷺ — شفاعة المصطفى",
+    source: "رواه الترمذي — دعاء الأعمى الذي رد الله بصره",
+    count: 1
+  },
+  {
+    category: "أدعية الشفاعة والبركة",
+    text: "اللَّهُمَّ إِنَّا نَسْأَلُكَ بِحَقِّ هَؤُلَاءِ الصَّالِحِينَ الَّذِينَ اصْطَفَيْتَهُمْ لِعِبَادَتِكَ، وَبِحَقِّ السَّابِقِينَ الْأَوَّلِينَ مِنَ الْمُهَاجِرِينَ وَالْأَنْصَارِ، وَبِحَقِّ الَّذِينَ تَبِعُوهُمْ بِإِحْسَانٍ، إِلَّا جَعَلْتَ فِي قُلُوبِنَا نُورًا، وَفِي قُبُورِنَا ضِيَاءً، وَهَوِّنْ عَلَيْنَا سَكَرَاتِ الْمَوْتِ وَخَطَرَاتِ الْيَوْمِ الْآخِرِ",
+    attribution: "مناجاة التوسل بالصالحين والصحابة — بركة الشفاعة",
+    source: "مأثور عن السلف — من أدعية التوسل المباركة",
+    count: 1
+  },
+
+  // ===== 12. المناجاة الكبرى =====
+  {
+    category: "المناجاة الكبرى",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنِّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ الَّذِي لَا إِلٰهَ إِلَّا أَنْتَ، الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ، وَأَنَّ الْجَنَّةَ حَقٌّ، وَالنَّارَ حَقٌّ، وَالْبَعْثَ حَقٌّ، وَالصِّرَاطَ حَقٌّ، وَالْمِيزَانَ حَقٌّ، وَالْحِسَابَ حَقٌّ، أَسْأَلُكَ يَا مَنْ لَا يَخْفَىٰ عَلَيْهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، أَنْ تَغْفِرَ لِي وَلِوَالِدَيَّ وَلِجَمِيعِ الْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ الْأَحْيَاءِ مِنْهُمْ وَالْأَمْوَاتِ، وَأَنْ تُدْخِلَنِي الْجَنَّةَ مَعَ الْأَبْرَارِ بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "المناجاة الكبرى — مناجاة الإيمان واليقين",
+    source: "من جوامع الدعاء المأثورة — جمعت أصول الإيمان كلها",
+    count: 1
+  },
+  {
+    category: "المناجاة الكبرى",
+    text: "اللَّهُمَّ يَا مَنْ لَا تَرَاهُ الْعُيُونُ، وَلَا تُخَالِطُهُ الظُّنُونُ، وَلَا يَصِفُهُ الْوَاصِفُونَ، وَلَا تُغَيِّرُهُ الْحَوَادِثُ وَلَا الدُّهُورُ، يَا مَنْ يَعْلَمُ مَثَاقِيلَ الْجِبَالِ، وَمَكَايِيلَ الْبِحَارِ، وَعَدَدَ قَطْرِ الْأَمْطَارِ، وَعَدَدَ وَرَقِ الْأَشْجَارِ، أَسْأَلُكَ يَا مَنْ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ، أَنْ تَجْعَلَ خَيْرَ عُمُرِي آخِرَهُ، وَخَيْرَ عَمَلِي خَوَاتِمَهُ، وَخَيْرَ أَيَّامِي يَوْمَ أَلْقَاكَ فِيهِ",
+    attribution: "المناجاة العظمى — مناجاة الذل والافتقار",
+    source: "من مناجاة العارفين — مروية عن الصالحين",
+    count: 1
+  },
+  {
+    category: "المناجاة الكبرى",
+    text: "اللَّهُمَّ أَنْتَ الْمَلِكُ لَا إِلٰهَ إِلَّا أَنْتَ، أَنْتَ رَبِّي وَأَنَا عَبْدُكَ، ظَلَمْتُ نَفْسِي وَاعْتَرَفْتُ بِذَنْبِي، فَاغْفِرْ لِي ذُنُوبِي جَمِيعًا، إِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، وَاهْدِنِي لِأَحْسَنِ الْأَخْلَاقِ لَا يَهْدِي لِأَحْسَنِهَا إِلَّا أَنْتَ، وَاصْرِفْ عَنِّي سَيِّئَهَا لَا يَصْرِفُ عَنِّي سَيِّئَهَا إِلَّا أَنْتَ، لَبَّيْكَ وَسَعْدَيْكَ، وَالْخَيْرُ كُلُّهُ بِيَدَيْكَ، وَالشَّرُّ لَيْسَ إِلَيْكَ، أَنَا بِكَ وَإِلَيْكَ، تَبَارَكْتَ وَتَعَالَيْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ",
+    attribution: "مناجاة النبي ﷺ بعد التكبير — افتتاح الصلاة",
+    source: "رواه مسلم (771) — مناجاة الاستفتاح",
+    count: 1
+  },
+  {
+    category: "المناجاة الكبرى",
+    text: "اللَّهُمَّ إِنَّا نَسْأَلُكَ بِحَقِّ هَذِهِ الْأَسْمَاءِ الَّتِي لَا يُحْصِيهَا إِلَّا أَنْتَ، وَبِحَقِّ مَا أَوْحَيْتَهُ فِي كِتَابِكَ، وَبِحَقِّ كُلِّ نَبِيٍّ دَعَاكَ فَاسْتَجَبْتَ لَهُ، وَبِحَقِّ كُلِّ صِدِّيقٍ وَشَهِيدٍ وَصَالِحٍ نَادَاكَ فَأَجَبْتَهُ، أَنْ لَا تَدَعَ لَنَا ذَنْبًا إِلَّا غَفَرْتَهُ، وَلَا هَمًّا إِلَّا فَرَّجْتَهُ، وَلَا دَيْنًا إِلَّا قَضَيْتَهُ، وَلَا ضَالًّا إِلَّا هَدَيْتَهُ، وَلَا مَرِيضًا إِلَّا شَفَيْتَهُ، وَلَا مُبْتَلَىٰ إِلَّا عَافَيْتَهُ، وَلَا حَاجَةً مِنْ حَوَائِجِ الدُّنْيَا وَالْآخِرَةِ هِيَ لَكَ رِضًا وَلَنَا فِيهَا صَلَاحٌ إِلَّا قَضَيْتَهَا يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "المناجاة الجامعة — مناجاة الحاجات كلها",
+    source: "مأثورة عن الصالحين — من جوامع الدعاء",
+    count: 1
+  },
+  {
+    category: "المناجاة الكبرى",
+    text: "اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَفِي سَمْعِي نُورًا، وَفِي بَصَرِي نُورًا، وَمِنْ بَيْنِ يَدَيَّ نُورًا، وَمِنْ خَلْفِي نُورًا، وَعَنْ يَمِينِي نُورًا، وَعَنْ شِمَالِي نُورًا، وَمِنْ فَوْقِي نُورًا، وَمِنْ تَحْتِي نُورًا، اللَّهُمَّ اجْعَلْ لِي نُورًا، وَاجْعَلْنِي نُورًا، وَأَعْظِمْ لِي نُورًا",
+    attribution: "دعاء النور — مناجاة النبي ﷺ في الاستفتاح",
+    source: "رواه مسلم (763) — من أعمق المناجاة النبوية",
+    count: 1
+  },
+
+  // ===== 6. مناجاة التابعين وسلف الأمة =====
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنَّا نَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ وَالْمُعَافَاةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنَّا نَعُوذُ بِكَ مِنَ الْفَقْرِ وَالْفَاقَةِ وَسُوءِ الْحَالِ وَضِيقِ الْعَيْشِ، وَنَعُوذُ بِكَ مِنْ سُوءِ الْمَنْظَرِ فِي الْأَهْلِ وَالْمَالِ وَالْوَلَدِ",
+    attribution: "من مناجاة الحسن البصري رحمه الله",
+    source: "رواه ابن أبي الدنيا في الدعاء",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ اذْكُرْنَا بِذِكْرِكَ، وَاجْعَلْنَا مِنْ عِبَادِكَ الْمُقَرَّبِينَ، وَأَحْيِنَا حَيَاةً طَيِّبَةً، وَتَوَفَّنَا عَلَى الْإِسْلَامِ، وَأَلْحِقْنَا بِالصَّالِحِينَ",
+    attribution: "من مناجاة مالك بن دينار رحمه الله",
+    source: "الحلية لأبي نعيم",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَسْأَلُكَ مِنْ خَيْرِهَا وَأَعُوذُ بِكَ مِنَ النَّارِ وَأَعُوذُ بِكَ مِنْ شَرِّهَا، اللَّهُمَّ ارْزُقْنِي عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا",
+    attribution: "من مناجاة الربيع بن خثيم رحمه الله",
+    source: "رواه ابن أبي شيبة",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنَّكَ لَطِيفٌ بِعِبَادِكَ، خَبِيرٌ بِأَحْوَالِهِمْ، فَارْحَمْنَا بِرَحْمَتِكَ، وَعَافِنَا بِعَافِيَتِكَ، وَاغْفِرْ لَنَا بِمَغْفِرَتِكَ، وَأَنْتَ خَيْرُ الرَّاحِمِينَ وَخَيْرُ الْعَافِينَ وَخَيْرُ الْغَافِرِينَ",
+    attribution: "من مناجاة سالم بن عبد الله بن عمر رحمه الله",
+    source: "رواه مالك في الموطأ",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ اجْعَلْ قُلُوبَنَا مُخْبِتَةً لَكَ، وَأَلْسِنَتَنَا نَاطِقَةً بِذِكْرِكَ، وَجَوَارِحَنَا خَاضِعَةً لِعِبَادَتِكَ، اللَّهُمَّ لَا تَكِلْنَا إِلَىٰ أَنْفُسِنَا طَرْفَةَ عَيْنٍ أَبَدًا",
+    attribution: "من مناجاة طاوس بن كيسان رحمه الله",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ ارْحَمْنَا إِذَا صِرْنَا إِلَىٰ مَا صَارَ إِلَيْهِ آبَاؤُنَا وَأُمَّهَاتُنَا وَإِخْوَانُنَا مِنَ الْمَوْتَىٰ، اللَّهُمَّ لَا تُعَذِّبْنَا وَنَحْنُ نَسْتَغْفِرُكَ وَلَا تَفْجَعْنَا بِنَا وَنَحْنُ نَرْجُو رَحْمَتَكَ",
+    attribution: "من مناجاة محمد بن واسع رحمه الله",
+    source: "الحلية لأبي نعيم",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنِّي لَأَسْتَحْيِي مِنْكَ أَنْ أُصْبِحَ فِي مَعْصِيَتِكَ ثُمَّ أُمْسِيَ عَلَىٰ طَاعَتِكَ، وَأَنْ أُمْسِيَ فِي مَعْصِيَتِكَ ثُمَّ أُصْبِحَ عَلَىٰ طَاعَتِكَ، يَا مَنْ يَعْلَمُ مَا أُصْبِحُ بِهِ وَمَا أُمْسِي بِهِ، اغْفِرْ لِي مَا بَيْنَ ذَلِكَ كُلِّهِ",
+    attribution: "من مناجاة ثابت البناني رحمه الله",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنَّكَ تَرَىٰ مَكَانِي وَتَسْمَعُ كَلَامِي وَتَعْلَمُ سِرِّي وَعَلَانِيَتِي، لَا يَخْفَىٰ عَلَيْكَ شَيْءٌ مِنْ أَمْرِي، أَنَا الْبَائِسُ الْفَقِيرُ الْمُسْتَغِيثُ الْمُسْتَجِيرُ، أَنَا الطَّالِبُ الْمُخْطِئُ الْمُذْنِبُ الْخَاطِئُ، أَنَا الْمُسْتَغْفِرُ التَّائِبُ الْمُنِيبُ، فَارْحَمْنِي يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "من مناجاة أويس القرني رحمه الله",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنَّهُ لَيْسَ لِي طَاعَةٌ فَأَتَجَرُّ بِهَا، وَلَا قُوَّةٌ فَأَنْتَصِرُ بِهَا، وَلَا حَوْلٌ فَأَحْتَالُ بِهَا، وَلَكِنِّي مُسْتَكِينٌ بِذَنْبِي، مُسْتَسْلِمٌ لِأَمْرِكَ، لَا أَمْلِكُ لِنَفْسِي ضَرًّا وَلَا نَفْعًا وَلَا مَوْتًا وَلَا حَيَاةً وَلَا نُشُورًا",
+    attribution: "من مناجاة أبي حازم سلمة بن دينار رحمه الله",
+    source: "الحلية لأبي نعيم",
+    count: 1
+  },
+  {
+    category: "مناجاة التابعين",
+    text: "اللَّهُمَّ إِنَّا نَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ صَلَاةٍ لَا تُرْفَعُ، وَمِنْ دُعَاءٍ لَا يُسْمَعُ، اللَّهُمَّ آنِسْ وَحْشَتَنَا فِي قُبُورِنَا بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "من مناجاة هرم بن حيان رحمه الله",
+    source: "رواه ابن أبي الدنيا",
+    count: 1
+  },
+
+  // ===== 7. أدعية التوبة والاستغفار =====
+  {
+    category: "أدعية التوبة والاستغفار",
+    text: "اللَّهُمَّ إِنِّي أَسْتَغْفِرُكَ لِكُلِّ ذَنْبٍ تَبْتُ مِنْهُ ثُمَّ أَعُودُ إِلَيْهِ، وَأَسْتَغْفِرُكَ لِكُلِّ ذَنْبٍ ارْتَكَبْتُهُ فِي ضِيَاءِ النَّهَارِ أَوْ ظُلْمَةِ اللَّيْلِ، وَأَسْتَغْفِرُكَ لِكُلِّ ذَنْبٍ خَطَرَ بِبَالِي فَنَسِيتُهُ وَأَنْتَ تَعْلَمُهُ وَتَرَاهُ",
+    attribution: "مناجاة التوبة — سيد الاستغفار الكبير",
+    source: "مأثور عن السلف",
+    count: 1
+  },
+  {
+    category: "أدعية التوبة والاستغفار",
+    text: "اللَّهُمَّ اغْسِلْنِي مِنْ خَطَايَايَ بِمَاءِ الثَّلْجِ وَالْبَرَدِ، وَنَقِّ قَلْبِي مِنَ الْخَطَايَا كَمَا نَقَّيْتَ الثَّوْبَ الْأَبْيَضَ مِنَ الدَّنَسِ، وَبَاعِدْ بَيْنِي وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ",
+    attribution: "مناجاة التطهر من الذنوب",
+    source: "رواه البخاري (6375) ومسلم (589)",
+    count: 1
+  },
+  {
+    category: "أدعية التوبة والاستغفار",
+    text: "اللَّهُمَّ إِنَّ ذُنُوبِي لَا يَغْفِرُهَا إِلَّا أَنْتَ، وَلَا يَهْدِينِي إِلَى الْحَقِّ إِلَّا أَنْتَ، فَاغْفِرْ لِي ذُنُوبِي كَبِيرَهَا وَصَغِيرَهَا، وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
+    attribution: "مناجاة المذنبين — دعاء التوابين",
+    source: "رواه ابن ماجه",
+    count: 1
+  },
+  {
+    category: "أدعية التوبة والاستغفار",
+    text: "اللَّهُمَّ إِنَّا تَائِبُونَ إِلَيْكَ، مُسْتَغْفِرُونَ لِذُنُوبِنَا، فَاغْفِرْ لَنَا وَارْحَمْنَا وَعَافِنَا وَاعْفُ عَنَّا، يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "مناجاة التوابين — من مناجاة الصالحين",
+    source: "مأثور عن السلف الصالح",
+    count: 1
+  },
+  {
+    category: "أدعية التوبة والاستغفار",
+    text: "اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ، وَأَنْتَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+    attribution: "مناجاة المغفرة الشاملة",
+    source: "رواه البخاري ومسلم — كان النبي ﷺ يقوله في آخر صلاته",
+    count: 1
+  },
+
+  // ===== 8. أدعية الفرج والكرب =====
+  {
+    category: "أدعية الفرج والكرب",
+    text: "لَا إِلٰهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلٰهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلٰهَ إِلَّا اللَّهُ رَبُّ السَّمَوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ",
+    attribution: "دعاء النبي ﷺ عند الكرب — أعظم ما يُفرج به الهم",
+    source: "رواه البخاري (6346) ومسلم (2730) — كان النبي ﷺ يدعو به عند الشدائد",
+    count: 1
+  },
+  {
+    category: "أدعية الفرج والكرب",
+    text: "اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلٰهَ إِلَّا أَنْتَ",
+    attribution: "دعاء التفويض — مناجاة التوكل على الله",
+    source: "رواه أبو داود (5090)",
+    count: 1
+  },
+  {
+    category: "أدعية الفرج والكرب",
+    text: "يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+    attribution: "دعاء الاضطرار — مناجاة الحي القيوم",
+    source: "رواه النسائي في الكبرى",
+    count: 1
+  },
+  {
+    category: "أدعية الفرج والكرب",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
+    attribution: "دعاء النبي ﷺ — مناجاة تفريج الكروب",
+    source: "رواه البخاري",
+    count: 1
+  },
+  {
+    category: "أدعية الفرج والكرب",
+    text: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ",
+    attribution: "دعاء الكفاية — من أنفع أدعية الفرج",
+    source: "رواه الترمذي (3563)",
+    count: 1
+  },
+  {
+    category: "أدعية الفرج والكرب",
+    text: "اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا",
+    attribution: "دعاء تيسير الأمور — مناجاة التفويض",
+    source: "رواه ابن حبان — قال النبي ﷺ: «اللهم لا سهل إلا ما جعلته سهلا»",
+    count: 1
+  },
+
+  // ===== 9. أدعية الصبر والثبات =====
+  {
+    category: "أدعية الصبر والثبات",
+    text: "اللَّهُمَّ ثَبِّتْنِي عَلَى الْحَقِّ، وَاهْدِنِي إِلَى الصِّرَاطِ الْمُسْتَقِيمِ، وَثَبِّتْ قَدَمِي يَوْمَ تَزِلُّ الْأَقْدَامُ، اللَّهُمَّ لَا تُزِغْ قَلْبِي بَعْدَ إِذْ هَدَيْتَنِي وَهَبْ لِي مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
+    attribution: "مناجاة الثبات — دعاء النبي ﷺ",
+    source: "رواه الترمذي — من جوامع دعاء الثبات",
+    count: 1
+  },
+  {
+    category: "أدعية الصبر والثبات",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ مُنْكَرَاتِ الْأَخْلَاقِ وَالْأَعْمَالِ وَالْأَهْوَاءِ، وَأَعُوذُ بِكَ مِنَ الْفِتَنِ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ",
+    attribution: "دعاء النبي ﷺ — الاستعاذة من الفتن",
+    source: "رواه الترمذي",
+    count: 1
+  },
+  {
+    category: "أدعية الصبر والثبات",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الثَّبَاتَ فِي الْأَمْرِ وَالْعَزِيمَةَ عَلَى الرُّشْدِ، وَأَسْأَلُكَ شُكْرَ نِعْمَتِكَ وَحُسْنَ عِبَادَتِكَ، وَأَعُوذُ بِكَ مِنْ خُطُوءَةِ الْمُنَافَقِينَ وَسُوءِ أَعْمَالِ الْمُفْسِدِينَ",
+    attribution: "مناجاة الثبات على الدين",
+    source: "رواه الطبراني",
+    count: 1
+  },
+  {
+    category: "أدعية الصبر والثبات",
+    text: "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ",
+    attribution: "دعاء القرآن — مناجاة الصبر والنصر",
+    source: "سورة البقرة: 250",
+    count: 1
+  },
+  {
+    category: "أدعية الصبر والثبات",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْيَقِينَ وَالْعَافِيَةَ، وَأَسْأَلُكَ الثَّبَاتَ عَلَى الدِّينِ وَالْعِصْمَةَ مِنَ الْفِتَنِ مَا ظَهَرَ مِنْهَا وَمَا بَطَنَ",
+    attribution: "مناجاة الثبات — دعاء الفتن",
+    source: "رواه الطبراني",
+    count: 1
+  },
+  {
+    category: "أدعية الصبر والثبات",
+    text: "اللَّهُمَّ لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
+    attribution: "دعاء الثبات على الهدى",
+    source: "سورة آل عمران: 8",
+    count: 1
+  },
+
+  // ===== 17. أدعية الاستعانة والتفويض =====
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ إِنِّي أَبْرَأُ إِلَيْكَ مِنْ حَوْلِي وَقُوَّتِي وَأَلْتَجِئُ إِلَى حَوْلِكَ وَقُوَّتِكَ، اللَّهُمَّ إِنِّي أَعْتَصِمُ بِكَ وَأَتَوَكَّلُ عَلَيْكَ، لَا حَوْلَ لِي وَلَا قُوَّةَ إِلَّا بِكَ يَا ذَا الْقُوَّةِ الْمَتِينِ",
+    attribution: "دعاء التبرؤ من الحول والقوة",
+    source: "رواه ابن أبي شيبة عن أنس بن مالك — مجمع الزوائد",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ أَخْرِجْنِي مِنْ حَوْلِي وَقُوَّتِي إِلَى حَوْلِكَ وَقُوَّتِكَ، وَاذْهَبْ بِرُؤْيَتِي نَفْسِي وَكُلَّ حَوْلٍ وَقُوَّةٍ تُنْسِينِي إِيَّاكَ، وَاجْعَلْنِي فَقِيرًا إِلَيْكَ عَلَى الدَّوَامِ يَا غَنِيُّ يَا حَمِيدُ",
+    attribution: "مناجاة الخروج من الحول البشري إلى الحول الإلهي",
+    source: "انظر الألوكة — درر السالكين",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ إِنِّي أَسْلَمْتُ وَجْهِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ",
+    attribution: "دعاء التفويض — تفويض الأمر إلى الله",
+    source: "رواه البخاري ومسلم — دعاء النوم",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، أَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، مُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شُرُورِ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ، اللَّهُمَّ كُنْ لِي جَارًا مِنْ شَرِّ خَلْقِكَ، اللَّهُمَّ اكْفِنِيهِمْ بِمَا شِئْتَ",
+    attribution: "دعاء الاستعاذة بالله والتوكل عليه",
+    source: "رواه الترمذي — من أدعية النبي ﷺ",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ لَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ وَلَا إِلَى أَحَدٍ مِنْ خَلْقِكَ، وَاهْدِنِي لِمَا اخْتُلِفَ فِيهِ مِنَ الْحَقِّ بِإِذْنِكَ، إِنَّكَ تَهْدِي مَنْ تَشَاءُ إِلَى صِرَاطٍ مُسْتَقِيمٍ",
+    attribution: "دعاء عدم الكل إلى النفس — تفويض مطلق",
+    source: "رواه أبو داود وصححه الألباني",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ حَسْبِي اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ، اللَّهُمَّ اكْفِنِي مَا أَهَمَّنِي مِنْ أَمْرِ دُنْيَايَ وَآخِرَتِي، وَاصْرِفْ عَنِّي كُلَّ مَا لَا أَطِيقُ حَمْلَهُ يَا كَرِيمُ",
+    attribution: "دعاء حسبي الله — كفاية المتوكلين",
+    source: "سورة التوبة: 129 — مأثور عن النبي ﷺ والخليل إبراهيم",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "رَبَّنَا عَلَيْكَ تَوَكَّلْنَا وَإِلَيْكَ أَنَبْنَا وَإِلَيْكَ الْمَصِيرُ، رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِلَّذِينَ كَفَرُوا وَاغْفِرْ لَنَا رَبَّنَا إِنَّكَ أَنْتَ الْعَزِيزُ الْحَكِيمُ",
+    attribution: "دعاء التوكل والإنابة — مناجاة المؤمنين",
+    source: "سورة الممتحنة: 4–5",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ إِنَّكَ تَعْلَمُ ضَعْفِي وَقِلَّةَ حِيلَتِي وَانْقِطَاعِي عَنِ النَّاسِ وَعَنْ كُلِّ مَخْلُوقٍ، فَلَا تَكِلْنِي إِلَى نَفْسِي وَلَا إِلَى أَحَدٍ مِنْ خَلْقِكَ، وَاكْفِنِي بِفَضْلِكَ وَارْحَمْنِي وَأَنْتَ خَيْرُ الرَّاحِمِينَ",
+    attribution: "دعاء الاعتراف بالضعف والافتقار",
+    source: "مأثور عن السلف — انظر الألوكة",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى، وَارْزُقْنِي قُوَّةً مِنْ عِنْدِكَ تَنْصُرُنِي عَلَى مَا أَنَا فِيهِ يَا قَوِيُّ يَا مَتِينُ",
+    attribution: "دعاء الكفاية والاستغناء بالله",
+    source: "رواه الترمذي وصححه الألباني",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ الْعَرْشِ الْعَظِيمِ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَرَبُّ الْأَرْضِ وَرَبُّ الْعَرْشِ الْكَرِيمِ، اللَّهُمَّ كُنْ لِي جَارًا مِنْ كُلِّ سُوءٍ وَاكْفِنِي كُلَّ هَمٍّ وَغَمٍّ بِقُدْرَتِكَ يَا قَادِرُ",
+    attribution: "دعاء الاستعاذة بالله والتجاء إلى حوله",
+    source: "رواه البخاري ومسلم — عن ابن عباس رضي الله عنهما",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ لَكَ الْحَمْدُ عَلَى مَا مَضَى وَلَكَ الْحَمْدُ عَلَى مَا هُوَ آتٍ، اللَّهُمَّ إِنِّي أَسْتَعِينُكَ بِكَلِمَةِ التَّوْحِيدِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ فَاكْفِنِي بِهَا كُلَّ مَا نَابَنِي وَأَعِنِّي عَلَى مَا فِيهِ رِضَاكَ يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "دعاء الاستعانة بلا حول ولا قوة إلا بالله",
+    source: "انظر الأذكار النووية — فضل لا حول ولا قوة إلا بالله",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ إِلَيْكَ أَفْضَتِ الْقُلُوبُ، وَعَلَيْكَ اعْتَمَدَتِ النُّفُوسُ، وَبِكَ ثَقَتِ الْأُمَمُ، اللَّهُمَّ فَكَمَا كَفَيْتَ عِبَادَكَ الْمُؤْمِنِينَ بِالتَّوَكُّلِ عَلَيْكَ، فَاكْفِنِي وَتَوَلَّنِي بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ",
+    attribution: "مناجاة التوكل والثقة بالله",
+    source: "مأثورة عن الصالحين — درر السالكين",
+    count: 1
+  },
+  {
+    category: "أدعية الاستعانة والتفويض",
+    text: "اللَّهُمَّ إِنَّكَ تَعْلَمُ مَا فِي نَفْسِي فَأَعِنِّي يَا قَوِيُّ، وَتَعْلَمُ ضَعْفِي فَقَوِّنِي يَا مَتِينُ، وَتَعْلَمُ فَقْرِي فَاغْنِنِي يَا كَرِيمُ، اللَّهُمَّ لَا تَجْعَلْ ثِقَتِي بِحَوْلِي وَلَا بِقُوَّتِي وَلَا بِمَخْلُوقٍ دُونَكَ، بَلِ اجْعَلْ ثِقَتِي بِحَوْلِكَ وَقُوَّتِكَ يَا قَوِيُّ يَا عَزِيزُ",
+    attribution: "دعاء التجاء واعتماد — مناجاة المفتقرين",
+    source: "انظر الألوكة — المنتقى من دعاء السلف",
+    count: 1
+  },
+  // ===== 18. أحاديث نبوية صحيحة =====
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
+    attribution: "دعاء أبي بكر الصديق رضي الله عنه في الصلاة",
+    source: "حديث صحيح — متفق عليه",
+    sourceUrl: "https://sunnah.com/riyadussalihin:1475",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ",
+    attribution: "وصية النبي ﷺ لمعاذ بن جبل رضي الله عنه",
+    source: "حديث صحيح — رواه أبو داود والنسائي",
+    sourceUrl: "https://sunnah.com/riyadussalihin/15/15",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى، وَالتُّقَى، وَالْعَفَافَ، وَالْغِنَى",
+    attribution: "من جوامع دعاء النبي ﷺ",
+    source: "رواه مسلم",
+    sourceUrl: "https://sunnah.com/riyadussalihin/introduction/71",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
+    attribution: "دعاء الهم والحزن",
+    source: "حديث صحيح — رواه البخاري",
+    sourceUrl: "https://sunnah.com/nasai/50/22",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي",
+    attribution: "دعاء العفو والعافية",
+    source: "حديث حسن — رواه أبو داود والترمذي",
+    sourceUrl: "https://sunnah.com/abudawud:5074",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "يَا مُقَلِّبَ الْقُلُوبِ، ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+    attribution: "كان النبي ﷺ يكثر من هذا الدعاء",
+    source: "رواه الترمذي — حديث حسن",
+    sourceUrl: "https://sunnah.com/adab:683",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، وَاشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+    attribution: "دعاء الرقية والشفاء",
+    source: "حديث صحيح — متفق عليه",
+    sourceUrl: "https://sunnah.com/bukhari:5675",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ، وَمِنْ دُعَاءٍ لَا يُسْمَعُ",
+    attribution: "دعاء تهذيب العلم والقلب والنفس",
+    source: "رواه أبو داود والنسائي",
+    sourceUrl: "https://sunnah.com/abudawud:1548",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ",
+    attribution: "دعاء دوام النعم والعافية",
+    source: "رواه مسلم",
+    sourceUrl: "https://sunnah.com/muslim:2739",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ اغْفِرْ لِي خَطِيئَتِي وَجَهْلِي، وَإِسْرَافِي فِي أَمْرِي كُلِّهِ، وَمَا أَنْتَ أَعْلَمُ بِهِ مِنِّي، اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ",
+    attribution: "من دعاء النبي ﷺ في الاستغفار",
+    source: "حديث صحيح — متفق عليه",
+    sourceUrl: "https://sunnah.com/bukhari:6398",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ، أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ",
+    attribution: "دعاء النبي ﷺ في السجود",
+    source: "رواه مسلم",
+    sourceUrl: "https://sunnah.com/muslim:486",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+    attribution: "دعاء ليلة القدر",
+    source: "رواه الترمذي — حديث صحيح",
+    sourceUrl: "https://sunnah.com/tirmidhi:3513",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ",
+    attribution: "من استغفار النبي ﷺ",
+    source: "رواه أبو داود والترمذي",
+    sourceUrl: "https://sunnah.com/abudawud:1516",
+    count: 100
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنَ الْخَيْرِ كُلِّهِ، عَاجِلِهِ وَآجِلِهِ، مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ، وَأَعُوذُ بِكَ مِنَ الشَّرِّ كُلِّهِ، عَاجِلِهِ وَآجِلِهِ، مَا عَلِمْتُ مِنْهُ وَمَا لَمْ أَعْلَمْ",
+    attribution: "دعاء جامع للخير والاستعاذة من الشر",
+    source: "رواه ابن ماجه، وصححه ابن حبان والحاكم",
+    sourceUrl: "https://sunnah.com/bulugh:132",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِيَ الَّتِي فِيهَا مَعَادِي",
+    attribution: "دعاء إصلاح الدين والدنيا والآخرة",
+    source: "رواه مسلم",
+    sourceUrl: "https://sunnah.com/muslim:2720",
+    count: 1
+  },
+  {
+    category: "أحاديث نبوية صحيحة",
+    kind: "حديث نبوي",
+    text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ",
+    attribution: "دعاء الاستعاذة من الإثم والدَّين",
+    source: "رواه البخاري ومسلم",
+    sourceUrl: "https://sunnah.com/bukhari:832",
+    count: 1
+  },
+  // ===== أدعية شائعة موثقة =====
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "حديث صحيح",
+    text: "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",
+    attribution: "دعاء الثبات على الدين",
+    source: "رواه الترمذي (2140)",
+    sourceUrl: "https://sunnah.com/tirmidhi:2140",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "حديث صحيح",
+    text: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ، وَشُكْرِكَ، وَحُسْنِ عِبَادَتِكَ",
+    attribution: "وصية النبي ﷺ لمعاذ بن جبل رضي الله عنه",
+    source: "رواه أبو داود (1522) والنسائي",
+    sourceUrl: "https://sunnah.com/abudawud:1522",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ",
+    attribution: "دعاء موسى عليه السلام",
+    source: "سورة القصص: 24",
+    sourceUrl: "https://quran.com/28/24",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً ۖ إِنَّكَ سَمِيعُ الدُّعَاءِ",
+    attribution: "دعاء زكريا عليه السلام",
+    source: "سورة آل عمران: 38",
+    sourceUrl: "https://quran.com/3/38",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "وَأَيُّوبَ إِذْ نَادَىٰ رَبَّهُ أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ",
+    attribution: "دعاء أيوب عليه السلام عند الضر",
+    source: "سورة الأنبياء: 83",
+    sourceUrl: "https://quran.com/21/83",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+    attribution: "ذكر التوكل والتفويض",
+    source: "سورة التوبة: 129",
+    sourceUrl: "https://quran.com/9/129",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ",
+    attribution: "دعاء آدم وحواء عليهما السلام",
+    source: "سورة الأعراف: 23",
+    sourceUrl: "https://quran.com/7/23",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "حديث حسن",
+    text: "اللَّهُمَّ اقْسِمْ لَنَا مِنْ خَشْيَتِكَ مَا تَحُولُ بِهِ بَيْنَنَا وَبَيْنَ مَعَاصِيكَ، وَمِنْ طَاعَتِكَ مَا تُبَلِّغُنَا بِهِ جَنَّتَكَ، وَمِنَ الْيَقِينِ مَا تُهَوِّنُ بِهِ عَلَيْنَا مُصِيبَاتِ الدُّنْيَا",
+    attribution: "دعاء جامع للخَشية والطاعة واليقين",
+    source: "رواه الترمذي (3502) وحسنه",
+    sourceUrl: "https://sunnah.com/tirmidhi:3502",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "حديث صحيح",
+    text: "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالسَّدَادَ",
+    attribution: "دعاء طلب الهداية والاستقامة",
+    source: "رواه مسلم (2725)",
+    sourceUrl: "https://sunnah.com/muslim:2725",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "حديث صحيح",
+    text: "اللَّهُمَّ مُصَرِّفَ الْقُلُوبِ صَرِّفْ قُلُوبَنَا عَلَى طَاعَتِكَ",
+    attribution: "دعاء الثبات على الطاعة",
+    source: "رواه مسلم (2654)",
+    sourceUrl: "https://sunnah.com/muslim:2654",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِلَّذِينَ كَفَرُوا وَاغْفِرْ لَنَا رَبَّنَا ۖ إِنَّكَ أَنْتَ الْعَزِيزُ الْحَكِيمُ",
+    attribution: "دعاء المؤمنين",
+    source: "سورة الممتحنة: 5",
+    sourceUrl: "https://quran.com/60/5",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ",
+    attribution: "دعاء السحرة المؤمنين",
+    source: "سورة الأعراف: 126",
+    sourceUrl: "https://quran.com/7/126",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ ۝ وَأَعُوذُ بِكَ رَبِّ أَنْ يَحْضُرُونِ",
+    attribution: "دعاء الاستعاذة من الشيطان",
+    source: "سورة المؤمنون: 97–98",
+    sourceUrl: "https://quran.com/23/97-98",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبِّ إِنِّي أَعُوذُ بِكَ أَنْ أَسْأَلَكَ مَا لَيْسَ لِي بِهِ عِلْمٌ ۖ وَإِلَّا تَغْفِرْ لِي وَتَرْحَمْنِي أَكُنْ مِنَ الْخَاسِرِينَ",
+    attribution: "دعاء نوح عليه السلام",
+    source: "سورة هود: 47",
+    sourceUrl: "https://quran.com/11/47",
+    count: 1
+  },
+  {
+    category: "أدعية شائعة موثقة",
+    kind: "دعاء قرآني",
+    text: "رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِلْقَوْمِ الظَّالِمِينَ ۝ وَنَجِّنَا بِرَحْمَتِكَ مِنَ الْقَوْمِ الْكَافِرِينَ",
+    attribution: "دعاء المؤمنين من قوم موسى عليه السلام",
+    source: "سورة يونس: 85–86",
+    sourceUrl: "https://quran.com/10/85-86",
+    count: 1
+  },
+];
+
+// ─── Categories ───
+const CATEGORIES = [
+  { id: "all", name: "الكل" },
+  { id: "أدعية شائعة موثقة", name: "أدعية شائعة موثقة" },
+  { id: "أحاديث نبوية صحيحة", name: "أحاديث نبوية صحيحة" },
+  { id: "مناجاة الأنبياء", name: "مناجاة الأنبياء" },
+  { id: "أدعية الصحابة", name: "أدعية الصحابة" },
+  { id: "أدعية أمهات المؤمنين", name: "أمهات المؤمنين" },
+  { id: "مناجاة التابعين", name: "مناجاة التابعين" },
+  { id: "المناجاة المحمدية", name: "المناجاة المحمدية" },
+  { id: "مناجاة الأولياء والصالحين", name: "الأولياء والصالحين" },
+  { id: "مناجاة الأئمة الأعلام", name: "الأئمة الأعلام" },
+  { id: "مناجاة السحر والتهجد", name: "السحر والتهجد" },
+  { id: "أدعية التضرع والخشوع", name: "التضرع والخشوع" },
+  { id: "أدعية التوبة والاستغفار", name: "التوبة والاستغفار" },
+  { id: "أدعية الفرج والكرب", name: "الفرج والكرب" },
+  { id: "أدعية الصبر والثبات", name: "الصبر والثبات" },
+  { id: "أدعية الرزق والبركة", name: "الرزق والبركة" },
+  { id: "أدعية الحفظ والعافية", name: "الحفظ والعافية" },
+  { id: "أدعية الشفاعة والبركة", name: "الشفاعة والبركة" },
+  { id: "المناجاة الكبرى", name: "المناجاة الكبرى" },
+  { id: "أدعية الاستعانة والتفويض", name: "الاستعانة والتفويض" },
+];
+
+// ─── State ───
+let state = {
+  activeCategory: "all",
+  searchTerm: "",
+  theme: localStorage.getItem("dua_theme") || "default",
+  fontSize: parseInt(localStorage.getItem("dua_fontSize")) || 100,
+  tashkeelColor: localStorage.getItem("dua_tashkeelColor") || "#cd3b2f",
+  readingMode: localStorage.getItem("dua_readingMode") === "true",
+};
+
+// ─── Color Tashkeel ───
+function colorTashkeel(text) {
+  var d = /[\u064B-\u0652\u0670\u06D6-\u06ED\u0615-\u061A\u08F0-\u08FF]/g;
+  var r = "", i = 0, m;
+  while ((m = d.exec(text)) !== null) {
+    r += text.substring(i, m.index) + '<span class="t">' + m[0] + "</span>";
+    i = d.lastIndex;
+  }
+  r += text.substring(i);
+  return r;
+}
+
+// ─── Tab Scroll ───
+document.addEventListener("DOMContentLoaded", function() {
+  var tabs = document.getElementById("catTabs");
+  var leftBtn = document.getElementById("scrollLeft");
+  var rightBtn = document.getElementById("scrollRight");
+  if (!tabs || !leftBtn || !rightBtn) return;
+
+  function updateButtons() {
+    var atEnd = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 2;
+    var atStart = tabs.scrollLeft <= 2;
+    leftBtn.style.display = atEnd ? "none" : "flex";
+    rightBtn.style.display = atStart ? "none" : "flex";
+  }
+
+  leftBtn.addEventListener("click", function() { tabs.scrollBy({ left: 200, behavior: "smooth" }); });
+  rightBtn.addEventListener("click", function() { tabs.scrollBy({ left: -200, behavior: "smooth" }); });
+  tabs.addEventListener("scroll", updateButtons);
+
+  var observer = new MutationObserver(updateButtons);
+  observer.observe(tabs, { childList: true, subtree: true });
+  setTimeout(updateButtons, 50);
+});
+
+// ─── Render ───
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>\"']/g, function(ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+  });
+}
+
+function render() {
+  var container = document.getElementById("duaGrid");
+  var tabsContainer = document.getElementById("catTabs");
+  if (!container) return;
+
+  var term = state.searchTerm.trim().toLowerCase();
+  var cat = state.activeCategory;
+
+  // Filter
+  var filtered = DUAS.filter(function(d) {
+    if (cat !== "all" && d.category !== cat) return false;
+    if (term) {
+      var t = d.text.toLowerCase();
+      var a = (d.attribution || "").toLowerCase();
+      var s = (d.source || "").toLowerCase();
+      var c = d.category.toLowerCase();
+      if (t.indexOf(term) === -1 && a.indexOf(term) === -1 && s.indexOf(term) === -1 && c.indexOf(term) === -1) return false;
+    }
+    return true;
+  });
+
+  // Tabs
+  var tabHtml = "";
+  CATEGORIES.forEach(function(c) {
+    var count = c.id === "all" ? DUAS.length : DUAS.filter(function(d) { return d.category === c.id; }).length;
+    if (count === 0) return;
+    var cls = "cat-tab" + (state.activeCategory === c.id ? " active" : "");
+    tabHtml += '<button class="' + cls + '" data-cat="' + c.id + '">' + c.name + ' (' + count + ')</button>';
+  });
+  tabsContainer.innerHTML = tabHtml;
+
+  var summary = document.getElementById("librarySummary");
+  if (summary) {
+    var categoryLabel = cat === "all" ? "كل الأدعية" : cat;
+    summary.innerHTML = '<span><strong>' + filtered.length + '</strong> من ' + DUAS.length + ' دعاء · ' + escapeHtml(categoryLabel) + '</span><span class="library-summary-hint">اضغط على البطاقة أو زر النسخ لحفظ النص</span>';
+  }
+
+  // Bind tabs
+  tabsContainer.querySelectorAll(".cat-tab").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      state.activeCategory = this.dataset.cat;
+      localStorage.setItem("dua_activeCat", state.activeCategory);
+      render();
+      document.getElementById("duaContainer").scrollTop = 0;
+      var activeTab = document.querySelector('.cat-tab.active');
+      if (activeTab) activeTab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+  });
+
+  // Cards
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">🤲</div><p>لا توجد أدعية تطابق بحثك</p></div>';
+    return;
+  }
+
+  var h = "";
+  for (var i = 0; i < filtered.length; i++) {
+    var d = filtered[i];
+    var catColor = state.tashkeelColor;
+    var tColorStyle = catColor !== "inherit" ? ' style="color:' + catColor + '"' : '';
+    var textHtml = colorTashkeel(d.text).replace(/<span class="t">/g, '<span class="t"' + tColorStyle + '>');
+
+    h += '<div class="dua-card" data-index="' + i + '" tabindex="0" role="button" aria-label="نسخ الدعاء">';
+    h += '<div class="dua-card-head"><div class="dua-category-badge">' + escapeHtml(d.category) + "</div>";
+    h += '<span class="dua-type-badge">' + escapeHtml(d.kind || "دعاء مأثور") + '</span></div>';
+    h += '<div class="dua-text">' + textHtml + "</div>";
+    h += '<div class="dua-attribution">';
+    if (d.attribution) h += '<span class="attribution-person">— ' + escapeHtml(d.attribution) + "</span><br>";
+    if (d.source) {
+      var sourceText = escapeHtml(d.source);
+      h += d.sourceUrl ? '<a class="source" href="' + escapeHtml(d.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + sourceText + ' ↗</a>' : '<span class="source">' + sourceText + "</span>";
+    }
+    if (d.count > 1) h += '<div class="dua-count">تكرر ' + d.count + " مرات</div>";
+    h += '<button class="dua-copy-btn" type="button" data-copy-index="' + i + '" aria-label="نسخ الدعاء">⧉ نسخ الدعاء</button>';
+    h += "</div></div>";
+  }
+  container.innerHTML = h;
+
+  // Bind click to copy
+  container.querySelectorAll(".dua-card").forEach(function(card) {
+    function copyCard() {
+      var text = this.querySelector(".dua-text").textContent.trim();
+      copyToClipboard(text);
+    }
+    card.addEventListener("click", copyCard);
+    card.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyCard.call(card); }
+    });
+    var copyButton = card.querySelector(".dua-copy-btn");
+    if (copyButton) copyButton.addEventListener("click", function(e) {
+      e.stopPropagation();
+      copyCard.call(card);
+    });
+    var sourceLink = card.querySelector(".source[href]");
+    if (sourceLink) sourceLink.addEventListener("click", function(e) { e.stopPropagation(); });
+  });
+}
+
+// ─── Copy ───
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast("تم نسخ الدعاء");
+    }).catch(function() {
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); showToast("تم نسخ الدعاء"); } catch(e) { showToast("تعذر النسخ"); }
+  document.body.removeChild(ta);
+}
+
+// ─── Toast ───
+function showToast(msg) {
+  var tc = document.getElementById("toastContainer");
+  if (!tc) return;
+  var t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  tc.appendChild(t);
+  setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 3000);
+}
+
+// ─── Theme ───
+function applyTheme(theme) {
+  var body = document.body;
+  body.className = theme === "default" ? "" : "theme-" + theme;
+  state.theme = theme;
+  localStorage.setItem("dua_theme", theme);
+}
+
+// ─── Reading Mode ───
+function applyReadingMode(enabled) {
+  state.readingMode = !!enabled;
+  document.body.classList.toggle("reading-mode", state.readingMode);
+  localStorage.setItem("dua_readingMode", String(state.readingMode));
+  var button = document.getElementById("readingToggle");
+  if (button) {
+    button.classList.toggle("active", state.readingMode);
+    button.setAttribute("aria-pressed", String(state.readingMode));
+    button.title = state.readingMode ? "إيقاف وضع القراءة" : "وضع القراءة";
+  }
+}
+
+// ─── Font Size ───
+function applyFontSize(val) {
+  state.fontSize = val;
+  localStorage.setItem("dua_fontSize", val);
+  document.querySelectorAll(".dua-text").forEach(function(el) {
+    el.style.fontSize = "clamp(" + (1.1 * val / 100).toFixed(2) + "rem, 2.5vw, " + (1.5 * val / 100).toFixed(2) + "rem)";
+  });
+}
+
+// ─── Tashkeel Color ───
+function applyTashkeelColor(color) {
+  state.tashkeelColor = color;
+  localStorage.setItem("dua_tashkeelColor", color);
+  document.querySelectorAll(".dua-text .t").forEach(function(el) {
+    el.style.color = color === "inherit" ? "inherit" : color;
+  });
+}
+
+// ─── Init ───
+function init() {
+  // Restore state
+  state.activeCategory = localStorage.getItem("dua_activeCat") || "all";
+  state.theme = localStorage.getItem("dua_theme") || "default";
+  state.fontSize = parseInt(localStorage.getItem("dua_fontSize")) || 100;
+  state.tashkeelColor = localStorage.getItem("dua_tashkeelColor") || "#cd3b2f";
+  state.readingMode = localStorage.getItem("dua_readingMode") === "true";
+
+  applyTheme(state.theme);
+  applyReadingMode(state.readingMode);
+
+  // Search
+  var searchInput = document.getElementById("searchInput");
+  if (searchInput) {
+    var debounceTimer;
+    searchInput.addEventListener("input", function() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function() {
+        state.searchTerm = searchInput.value;
+        render();
+      }, 200);
+    });
+  }
+
+  // Theme toggle
+  document.getElementById("themeToggle").addEventListener("click", function() {
+    var themes = ["default", "sepia", "light", "midnight", "emerald"];
+    var idx = themes.indexOf(state.theme);
+    var next = themes[(idx + 1) % themes.length];
+    applyTheme(next);
+    document.getElementById("themeSelect").value = next === "default" ? "default" : next;
+    showToast("تم تغيير السمة");
+  });
+
+  document.getElementById("readingToggle").addEventListener("click", function() {
+    applyReadingMode(!state.readingMode);
+    showToast(state.readingMode ? "تم تفعيل وضع القراءة" : "تم إيقاف وضع القراءة");
+  });
+
+  // Settings
+  document.getElementById("settingsToggle").addEventListener("click", function() {
+    var p = document.getElementById("settingsPanel");
+    p.classList.remove("closed");
+    p.classList.add("open");
+  });
+  document.getElementById("settingsClose").addEventListener("click", function() {
+    var p = document.getElementById("settingsPanel");
+    p.classList.remove("open");
+    p.classList.add("closed");
+  });
+  document.getElementById("settingsPanel").addEventListener("click", function(e) {
+    if (e.target === this) {
+      this.classList.remove("open");
+      this.classList.add("closed");
+    }
+  });
+
+  // Settings controls
+  document.getElementById("themeSelect").addEventListener("change", function() {
+    applyTheme(this.value);
+    showToast("تم تغيير السمة");
+  });
+
+  document.getElementById("fontSizeRange").addEventListener("input", function() {
+    applyFontSize(parseInt(this.value));
+  });
+
+  document.getElementById("tashkeelColorSelect").addEventListener("change", function() {
+    applyTashkeelColor(this.value);
+  });
+
+  // Init controls
+  document.getElementById("themeSelect").value = state.theme === "default" ? "default" : state.theme;
+  document.getElementById("fontSizeRange").value = state.fontSize;
+  document.getElementById("tashkeelColorSelect").value = state.tashkeelColor;
+
+  render();
+  applyFontSize(state.fontSize);
+  applyTashkeelColor(state.tashkeelColor);
+}
+
+// ─── Keyboard shortcuts ───
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    var sp = document.getElementById("settingsPanel");
+    if (sp.classList.contains("open")) {
+      sp.classList.remove("open");
+      sp.classList.add("closed");
+    }
+  }
+  if (e.ctrlKey && e.key === "f") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+});
+
+// Boot
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>

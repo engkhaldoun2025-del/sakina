@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <title>سكينة — مواقيتك بهدوء</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="theme-color" content="#d4af37" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="سكينة" />
+    <meta name="application-name" content="سكينة" />
+    <meta property="og:title" content="سكينة — مواقيتك بهدوء" />
+    <meta property="og:description" content="مواقيت الصلاة والقرآن والأذكار في تجربة هادئة قابلة للتخصيص" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ar_SA" />
+    <meta name="description" content="سكينة: مواقيت الصلاة والقرآن والأذكار في تجربة هادئة قابلة للتخصيص" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+
+    <script src="lib/fireworks.min.js" defer></script>
+    <!-- مكتبات المؤثرات البصرية (مخزنة مسبقاً في sw.js للعمل دون اتصال) -->
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  </head>
+  <body>
+    <div id="tsparticles" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;"></div>
+    <canvas id="bgCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1;pointer-events:none;"></canvas>
+    <canvas id="fgCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:6;pointer-events:none;"></canvas>
+    <div id="morphing-blobs" aria-hidden="true">
+      <div class="b1"></div>
+      <div class="b2"></div>
+      <div class="b3"></div>
+      <div class="b4"></div>
+    </div>
+
+
+    <a href="#countdown" class="skip-link" style="position:absolute;top:-40px;left:0;background:var(--accent);color:#000;padding:8px 16px;z-index:10000;text-decoration:none;border-radius:0 0 8px 0;font-weight:700;transition:top 0.3s;">تخطي إلى العداد</a>
+    <main class="app-shell">
+      <!-- القسم الرئيسي (المسرح العداد التنازلي) -->
+      <section class="stage" aria-label="العداد التنازلي للصلاة القادمة">
+        <header class="topbar">
+          <div class="brand-info">
+            <div class="brand-lockup" aria-label="سكينة">
+              <span id="appBrand" data-i18n="appBrand">سكينة</span>
+              <span class="brand-lockup-dot" aria-hidden="true">•</span>
+              <span data-i18n="brandTagline">مواقيتك بهدوء</span>
+            </div>
+            <span class="location-badge">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span id="currentLocationLabel">الرياض - طريقة أم القرى</span>
+            </span>
+            <h1><span id="nextPrayerPrefix" data-i18n="nextPrayerPrefix">باقي على</span> <span id="nextPrayerName">الصلاة</span></h1>
+          </div>
+
+          <!-- الساعة الحية + التاريخ الميلادي (أعلى الوسط) -->
+          <div class="top-clock" aria-label="الساعة والتاريخ الميلادي">
+            <span id="liveClock" class="top-clock-time">--:--:--</span>
+            <span id="gregorianDate" class="top-clock-date"></span>
+          </div>
+          <div class="top-actions">
+            <!-- زر المصحف الشريف (يفتح في صفحة جديدة) -->
+            <a href="/mushaf.html" class="icon-button" id="mushafReaderToggle" title="المصحف الشريف" aria-label="المصحف الشريف" style="text-decoration:none;">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ig1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#b8860b"/></linearGradient><linearGradient id="ig2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#fff8dc"/><stop offset="100%" stop-color="#d4af37"/></linearGradient></defs><!-- قاعدة المصحف (الغلاف) --><path d="M3 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H3V4z" fill="url(#ig1)" opacity="0.9"/><path d="M21 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8V4z" fill="url(#ig1)" opacity="0.9"/><!-- الصفحات المضيئة --><path d="M5 6h5v8l-2.5-1.5L5 14V6z" fill="url(#ig2)" opacity="0.5"/><path d="M19 6h-5v8l2.5-1.5L19 14V6z" fill="url(#ig2)" opacity="0.5"/><!-- نجمة زخرفية --><path d="M12 2l1.5 3h3l-2.5 2 1 3.5L12 9l-3 1.5 1-3.5L7.5 5h3L12 2z" fill="#d4af37" opacity="0.7"/></svg>
+            </a>
+            <!-- زر خزينة الأدعية (صفحة منفصلة) -->
+            <a href="/dua.html" class="icon-button" id="duaPageToggle" title="خزينة الأدعية — مناجاة الصحابة والأولياء" aria-label="خزينة الأدعية" style="text-decoration:none;">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="duaGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#b8860b"/></linearGradient></defs><!-- أيادٍ مرفوعة بالدعاء --><path d="M6 10c0 3 2 6 6 8 4-2 6-5 6-8 0-2-1.5-4-3-4s-3 1.5-3 3c0-1.5-1.5-3-3-3S6 8 6 10z" fill="none" stroke="url(#duaGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v8M18 10v8" stroke="url(#duaGrad)" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="18" r="1.5" fill="url(#duaGrad)" opacity="0.4"/></svg>
+            </a>
+            <!-- زر لوحة الخدمات الإسلامية (الأذكار، المتتبع، المناسبات) -->
+            <button class="icon-button" id="azkarToggle" type="button" title="اللوحة الإسلامية المتكاملة" aria-label="اللوحة الإسلامية المتكاملة">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ig3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#b8860b"/></linearGradient></defs><!-- دائرة المسبحة --><circle cx="12" cy="12" r="9" stroke="url(#ig3)" stroke-width="1.8" fill="none" opacity="0.6"/><!-- حبات المسبحة --><circle cx="12" cy="5" r="1.8" fill="url(#ig3)"/><circle cx="18" cy="9" r="1.8" fill="url(#ig3)"/><circle cx="19" cy="16" r="1.8" fill="url(#ig3)"/><circle cx="14" cy="20" r="1.8" fill="url(#ig3)"/><circle cx="7" cy="18" r="1.8" fill="url(#ig3)"/><circle cx="5" cy="11" r="1.8" fill="url(#ig3)"/><circle cx="4" cy="5" r="1.8" fill="url(#ig3)" opacity="0.4"/><circle cx="18" cy="3" r="1.8" fill="url(#ig3)" opacity="0.4"/><!-- خيط المسبحة --><path d="M12 5 Q 18 5 18 9 Q 19 13 19 16 Q 17 20 14 20 Q 9 21 7 18 Q 4 15 5 11 Q 5 7 12 5" stroke="url(#ig3)" stroke-width="0.6" fill="none" opacity="0.3"/></svg>
+            </button>
+            <button class="icon-button" id="audioProcessorToggle" type="button" title="معالج الصوت المتقدم" aria-label="معالج الصوت المتقدم">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ig4" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#8b6914"/><stop offset="50%" stop-color="#d4af37"/><stop offset="100%" stop-color="#fff8dc"/></linearGradient><linearGradient id="ig5" x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0%" stop-color="#4a6fa5"/><stop offset="100%" stop-color="#7aafdf"/></linearGradient></defs><!-- أشرطة الإيكولايزر --><rect x="3" y="14" width="3" height="7" rx="1" fill="url(#ig4)" opacity="0.9"/><rect x="7.5" y="9" width="3" height="12" rx="1" fill="url(#ig4)" opacity="0.95"/><rect x="12" y="4" width="3" height="17" rx="1" fill="url(#ig4)"/><rect x="16.5" y="10" width="3" height="11" rx="1" fill="url(#ig4)" opacity="0.95"/><rect x="21" y="12" width="3" height="9" rx="1" fill="url(#ig4)" opacity="0.9"/><!-- موجات صوتية خلفية --><path d="M4 12 Q 6 8 9 12 T 14 12 T 19 12" stroke="url(#ig5)" stroke-width="0.8" fill="none" opacity="0.3"/><path d="M3 16 Q 6 11 9 16 T 15 16 T 21 16" stroke="url(#ig5)" stroke-width="0.5" fill="none" opacity="0.2"/></svg>
+            </button>
+            <button class="icon-button" id="soundToggle" type="button" title="تشغيل أو إيقاف صوت الثانية" aria-label="تشغيل أو إيقاف صوت الثانية">
+              <svg class="icon sound-on" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ig6a" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#fff8dc"/></linearGradient></defs><path d="M9 8L13 4v16l-4-4H5V8h4z" fill="url(#ig6a)" opacity="0.85"/><path d="M15 9a5 5 0 0 1 0 6" stroke="url(#ig6a)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M17 6a9 9 0 0 1 0 12" stroke="url(#ig6a)" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.4"/></svg>
+              <svg class="icon sound-off" viewBox="0 0 24 24" fill="none" style="display:none"><defs><linearGradient id="ig6b" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="100%" stop-color="#c0392b"/></linearGradient></defs><path d="M9 8L13 4v16l-4-4H5V8h4z" fill="#d4af37" opacity="0.5"/><line x1="17" y1="9" x2="22" y2="14" stroke="url(#ig6b)" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="9" x2="17" y2="14" stroke="url(#ig6b)" stroke-width="2" stroke-linecap="round"/></svg>
+              <span id="soundIcon" style="display:none"></span>
+            </button>
+            <button class="icon-button" id="fullscreenButton" type="button" title="ملء الشاشة" aria-label="ملء الشاشة">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ig7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8b6914"/></linearGradient></defs><path d="M7 3H4a1 1 0 0 0-1 1v3m18 0V4a1 1 0 0 0-1-1h-3M4 17v3a1 1 0 0 0 1 1h3m10 0h3a1 1 0 0 0 1-1v-3" stroke="url(#ig7)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><!-- السهام مع توهج --><path d="M3 3l5 5m13-5l-5 5M3 21l5-5m13 5l-5-5" stroke="url(#ig7)" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/></svg>
+            </button>
+            <button class="icon-button language-button" id="languageButton" type="button" title="تغيير اللغة" aria-label="تغيير اللغة">
+              <span class="language-button-label" aria-hidden="true">EN</span>
+            </button>
+            <button class="icon-button" id="aboutButton" type="button" title="عن التطبيق" aria-label="عن التطبيق">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 10.5v6"></path><circle cx="12" cy="7.5" r="0.7" fill="currentColor" stroke="none"></circle></svg>
+            </button>
+            <button class="settings-button" id="settingsButton" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ig8" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#b8860b"/></linearGradient></defs><!-- الترس الخارجي --><circle cx="12" cy="12" r="3" fill="url(#ig8)" opacity="0.3"/><path d="M12 1l1.5 3.5a7.5 7.5 0 0 1 2.5 1L19 4l1 3-2.5 2a7.5 7.5 0 0 1 0 2l2.5 2-1 3-3-1.5a7.5 7.5 0 0 1-2.5 1L12 23l-1.5-3.5a7.5 7.5 0 0 1-2.5-1L5 20l-1-3 2.5-2a7.5 7.5 0 0 1 0-2L4 11l1-3 3 1.5a7.5 7.5 0 0 1 2.5-1L12 1z" stroke="url(#ig8)" stroke-width="1.2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" stroke="url(#ig8)" stroke-width="1" fill="none"/></svg>
+              <span>تخصيص</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- يافطة إشعار الإقامة المنزلقة -->
+        <div id="iqamahAlert" class="iqamah-alert-banner">
+          <div class="iqamah-content">
+            <span class="iqamah-pulse-dot"></span>
+            <span>حان الآن وقت الصلاة. الإقامة بعد: <strong id="iqamahCountdown">00:00</strong></span>
+          </div>
+        </div>
+
+        <!-- محلل الترددات المتطور - 50 نمط بصري -->
+        <div class="freq-analyzer-wrap">
+          <button id="freqPrevBtn" class="freq-nav-btn freq-prev" type="button" title="النمط السابق">◀</button>
+          <div class="freq-canvas-stack">
+            <canvas id="freqAnalyzerCanvas" class="freq-analyzer-canvas"></canvas>
+            <div id="cv-wrap" class="cv-wrap"><canvas id="cvCanvas"></canvas></div>
+            <div class="freq-controls">
+              <span id="freqModeLabel" class="freq-mode-label">أعمدة ذهبية</span>
+              <select id="freqModeSelect" class="freq-select"></select>
+            </div>
+          </div>
+          <button id="freqNextBtn" class="freq-nav-btn freq-next" type="button" title="النمط التالي">▶</button>
+        </div>
+         
+<!-- أرقام العداد التنازلي الفخم -->
+        <div class="countdown-panel">
+          <div id="countdown" class="countdown digit-classic animation-breathe">
+            <span id="hours">00</span><b>:</b><span id="minutes">00</span><b>:</b><span id="seconds">00</span>
+          </div>
+          <div class="prayer-meta">
+            <span id="nextPrayerTime">--:--</span>
+            <span id="dateLine">جار التحميل...</span>
+          </div>
+        </div>
+
+        <!-- مشغل الإذاعات الإسلامية -->
+        <div class="radio-player" id="radioPlayer" role="region" aria-label="مشغل الإذاعات الإسلامية" style="grid-row:4;">
+          <div class="radio-display" id="radioDisplay">
+            <div class="radio-info">
+              <span class="radio-station-name" id="radioStationName">الإذاعات الإسلامية</span>
+              <span class="radio-track-title" id="radioTrackTitle">اضغط تشغيل للبدء</span>
+            </div>
+            <div class="radio-controls">
+              <button class="radio-btn radio-play-btn" id="radioPlayBtn" type="button" title="تشغيل/إيقاف" aria-label="تشغيل/إيقاف">▶</button>
+              <input class="radio-volume" id="radioVolume" type="range" min="0" max="100" value="80" title="مستوى الصوت" aria-label="مستوى الصوت" />
+              <button class="radio-btn radio-list-btn" id="radioListToggle" type="button" title="قائمة الإذاعات" aria-label="قائمة الإذاعات">☰</button>
+            </div>
+          </div>
+          <div class="radio-surah-nav" id="radioSurahNav" style="display:none">
+            <button class="radio-btn radio-surah-btn" id="radioPrevSurah" title="السورة السابقة">◀</button>
+            <select id="radioSurahSelect" class="radio-surah-select" title="اختر السورة"></select>
+            <button class="radio-btn radio-surah-btn" id="radioNextSurah" title="السورة التالية">▶</button>
+            <label class="radio-repeat-toggle" id="radioRepeatToggleWrap" title="إعادة قراءة السورة المحددة تلقائياً عند انتهائها (تكرار)">
+              <input type="checkbox" id="radioRepeatSurah" />
+              <span id="radioRepeatSurahText">🔁 تكرار السورة</span>
+            </label>
+            <span class="radio-surah-label" id="radioSurahLabel"></span>
+          </div>
+          <div class="radio-stations-list" id="radioStationsList" style="display:none"></div>
+        </div>
+
+        <!-- خط الزمن وجدول الصلوات اليومي -->
+        <div class="timeline" aria-label="مواعيد الصلوات">
+          <div class="timeline-progress" id="timelineProgress"></div>
+          <div class="prayer-list" id="prayerList"></div>
+        </div>
+
+        <!-- الفوتر مع معلومات التحديث والاتصال -->
+        <footer class="source-line">
+          <span id="statusLine">تحميل مواعيد الصلاة من مصدر موثوق...</span>
+          <button id="refreshButton" type="button">تحديث الآن</button>
+        </footer>
+      </section>
+
+      <!-- اللوحة الإسلامية المتكاملة (أذكار، أدعية، تسبيح، مناسبات، متتبع، زكاة) -->
+      <aside class="azkar-panel" id="azkarPanel" aria-label="اللوحة الإسلامية الشاملة">
+        <div class="panel-header">
+          <h2>اللوحة الإسلامية الشاملة</h2>
+          <button class="icon-button" id="closeAzkar" type="button" title="إغلاق" aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="azkar-tabs">
+          <button class="tab-btn active" data-tab="post-prayer">أذكار</button>
+          <button class="tab-btn" data-tab="duas">أدعية</button>
+          <button class="tab-btn" data-tab="tasbih">تسبيح</button>
+          <button class="tab-btn" data-tab="events">مناسبات</button>
+          <button class="tab-btn" data-tab="tracker">متتبع</button>
+          <button class="tab-btn" data-tab="zakat">زكاة</button>
+        </div>
+        <div class="azkar-content" id="azkarContent"></div>
+      </aside>
+
+      <!-- اللوحة الجانبية للإعدادات والتخصيص الموسع -->
+      <aside class="settings-panel closed" id="settingsPanel" aria-label="إعدادات شكل العداد">
+        <div class="panel-header">
+          <h2>إعدادات وتخصيص العداد</h2>
+          <button class="icon-button" id="closeSettings" type="button" title="إغلاق" aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <div class="settings-sections">
+          <!-- المجموعة الأولى: الموقع وطرق الحساب -->
+          <fieldset class="settings-group">
+            <legend>الموقع والوقت</legend>
+            <label>
+              الموقع الجغرافي
+              <select id="locationSelector">
+                <option value="auto">تحديد تلقائي (GPS)</option>
+                <option value="Riyadh" selected>الرياض، السعودية</option>
+                <option value="Makkah">مكة المكرمة، السعودية</option>
+                <option value="Madinah">المدينة المنورة، السعودية</option>
+                <option value="Jeddah">جدة، السعودية</option>
+                <option value="Dammam">الدمام، السعودية</option>
+                <option value="Dubai">دبي، الإمارات</option>
+                <option value="Cairo">القاهرة، مصر</option>
+                <option value="London">لندن، بريطانيا</option>
+                <option value="NewYork">نيويورك، أمريكا</option>
+                <option value="custom">موقع مخصص (إدخال يدوي)</option>
+              </select>
+            </label>
+
+            <!-- حقول الموقع المخصص -->
+            <div id="customLocationFields" class="custom-fields-grid hidden">
+              <label>
+                خط العرض (Lat)
+                <input type="number" id="customLat" step="0.0001" placeholder="24.7136" />
+              </label>
+              <label>
+                خط الطول (Lng)
+                <input type="number" id="customLng" step="0.0001" placeholder="46.6753" />
+              </label>
+              <label>
+                نطاق التوقيت (TZ)
+                <input type="number" id="customTZ" step="1" placeholder="3" />
+              </label>
+            </div>
+
+            <label>
+              طريقة حساب الفجر والعشاء
+              <select id="calcMethod">
+                <option value="4" selected>جامعة أم القرى، مكة المكرمة</option>
+                <option value="3">رابطة العالم الإسلامي</option>
+                <option value="2">الهيئة المصرية العامة للمساحة</option>
+                <option value="1">الجمعية الإسلامية لأمريكا الشمالية (ISNA)</option>
+                <option value="5">جامعة العلوم الإسلامية، كراتشي</option>
+                <option value="12">اتحاد المنظمات الإسلامية في فرنسا</option>
+                <option value="13">رئاسة الشؤون الدينية التركية (ديانت)</option>
+                <option value="14">الإدارة الدينية لمسلمي روسيا</option>
+              </select>
+            </label>
+
+            <label>
+              وقت الإقامة (بالدقائق بعد الأذان)
+              <select id="iqamahDuration">
+                <option value="0">بدون منبه إقامة</option>
+                <option value="5">5 دقائق</option>
+                <option value="10">10 دقائق</option>
+                <option value="15" selected>15 دقيقة</option>
+                <option value="20">20 دقيقة</option>
+                <option value="25">25 دقيقة</option>
+                <option value="30">30 دقيقة</option>
+              </select>
+            </label>
+          </fieldset>
+
+          <!-- المجموعة الثانية: المظهر والسمات الزجاجية -->
+          <fieldset class="settings-group">
+            <legend>المظهر والسمات</legend>
+            
+            <label>
+              نمط الزجاج (داكن / مضيء)
+              <select id="glassThemeMode">
+                <option value="glass-dark" selected>زجاجي مظلم (Frosted Dark)</option>
+                <option value="glass-light">زجاجي مضيء (Frosted Light)</option>
+              </select>
+            </label>
+
+            <label>
+              نمط وخط الأرقام
+              <select id="digitStyle">
+                <option value="digit-classic">أرقام فخمة (Serif Royal)</option>
+                <option value="digit-split-flap">أرقام ميكانيكية مقسومة (Split Flap)</option>
+                <option value="digit-mechanical">ألواح ميكانيكية مزدوجة</option>
+                <option value="digit-odometer">عداد أسطواني فاخر</option>
+                <option value="digit-led-matrix">نقاط LED احترافية</option>
+                <option value="digit-arabic">الأرقام العربية الأصيلة (١ ٢ ٣)</option>
+                <option value="digit-lcd">شاشة رقمية (LCD Neon)</option>
+                <option value="digit-cinema">سينمائي عريض (Impact)</option>
+                <option value="digit-minimal">ناعم وحديث (Outfit)</option>
+                <option value="digit-etched">محفور زجاجي مضيء</option>
+                <option value="digit-3body">هولوغرام (مسلسل 3 Body Problem)</option>
+                <option value="digit-lost">عداد DHARMA الرجعي (مسلسل Lost)</option>
+              </select>
+            </label>
+
+            <label>
+              السمة اللونية الفاخرة
+              <select id="colorTheme">
+                <option value="theme-obsidian">ذهب ملكي وأسود فاخر</option>
+                <option value="theme-emerald">زمردي وذهبي دافئ</option>
+                <option value="theme-onyx-teal">أونيكس وتيل فاخر</option>
+                <option value="theme-crimson">عنابي وذهب وردي</option>
+                <option value="theme-pearl">لؤلؤي دافئ وفضي</option>
+                <option value="theme-midnight">منتصف الليل وكهرمان</option>
+                <option value="theme-aurora">بنفسجي أورورا وشفق</option>
+                <option value="theme-sapphire">أزرق ياقوتي عميق</option>
+                <option value="theme-ice">ثلجي وأزرق كريستالي</option>
+                <option value="theme-rose">وردي ذهبي دافئ</option>
+                <option value="theme-sunrise">شروق كلاسيكي</option>
+                <option value="theme-moon">فضي قمري هادئ</option>
+              </select>
+            </label>
+
+            <label>
+              حركة وهالة الأرقام
+              <select id="digitAnimation">
+                <option value="animation-glow">توهج هالة مغناطيسية</option>
+                <option value="animation-mechanical-flip">قلب ميكانيكي عند تغير الرقم</option>
+                <option value="animation-light-scan">مسح ضوئي على الأرقام</option>
+                <option value="animation-liquid">تموج زجاجي خفيف</option>
+                <option value="animation-breathe">تنفس هادئ</option>
+                <option value="animation-flip">وميض قلب الثانية</option>
+                <option value="animation-rise">ارتفاع خفيف عند التغير</option>
+                <option value="animation-still">ثابت بدون حركة</option>
+              </select>
+            </label>
+
+            <label>
+              الخلفية الفخمة المتحركة (تأثير واجهة أمامي زجاجي)
+              <select id="backgroundMode">
+                <option value="aurora">أضواء الشفق القطبي (Aurora)</option>
+                <option value="meteors">تساقط شهابي متوهج</option>
+                <option value="orbs">فقاعات زجاجية متحركة</option>
+                <option value="stars">نجوم هادئة متلألئة</option>
+                <option value="snow">تساقط ثلوج ناعم (مقدمة)</option>
+                <option value="mist">ضباب سديمي خفيف</option>
+              </select>
+            </label>
+
+            <label class="range-label">
+              حجم أرقام العداد
+              <input id="digitSize" type="range" min="60" max="220" value="138" />
+            </label>
+          </fieldset>
+
+          <!-- المجموعة الثالثة: المؤثرات والأصوات -->
+          <fieldset class="settings-group">
+            <legend>الأصوات والتنبيهات</legend>
+            
+            <label>
+              صوت الأذان عند دخول الوقت
+              <select id="adhanSound">
+                <option value="makkah">أذان مكة المكرمة</option>
+                <option value="alafasy">أذان مشاري العفاسي</option>
+                <option value="refaat">أذان محمد رفعت</option>
+                <option value="qatami">أذان ناصر القطامي</option>
+                <option value="beep">رنين تنبيه هادئ</option>
+                <option value="none">بدون أذان (صامت)</option>
+              </select>
+            </label>
+
+            <label>
+              صوت نبض الثواني
+              <select id="tickSound">
+                <option value="chime">رنين زجاجي فاخر</option>
+                <option value="mechanical">تكة ميكانيكية فاخرة</option>
+                <option value="heartbeat">نبضة قلب خافتة</option>
+                <option value="deepSoft">نغمة عميقة ناعمة</option>
+                <option value="sparkle">لمعة كريستالية قصيرة</option>
+                <option value="clockwork">ساعة فاخرة دقيقة</option>
+                <option value="soft">نقرة ناعمة هادئة</option>
+                <option value="wood">خشبي تقليدي هادئ</option>
+                <option value="pulse">نبضة عميقة خافتة</option>
+                <option value="metronome">إيقاع مترونوم دقيق</option>
+                <option value="bell">جرس خافت عميق</option>
+                <option value="none">صامت (بدون صوت)</option>
+              </select>
+            </label>
+
+
+
+            <label class="toggle-row">
+              <input id="enableSecondsSound" type="checkbox" checked />
+              <span>تشغيل صوت نبض الثواني تلقائياً</span>
+            </label>
+
+            <label class="toggle-row">
+              <input id="use24hClock" type="checkbox" />
+              <span>تنسيق 24 ساعة للصلوات</span>
+            </label>
+            <label class="toggle-row speech-pause-setting">
+              <input id="enableSpeechPause" type="checkbox" />
+              <span>إيقاف القراءة عند استمرار الكلام (مع مهلة تأكد) وإعادة التحقق من الهدوء بعد 30 ثانية</span>
+            </label>
+            <label class="settings-select-row">
+              <span>مهلة التأكد من وجود كلام قبل الإيقاف:</span>
+              <select id="speechConfirmSeconds" aria-label="مهلة التأكد قبل إيقاف القراءة">
+                <option value="3">3 ثوانٍ</option>
+                <option value="5" selected>5 ثوانٍ (موصى بها)</option>
+                <option value="8">8 ثوانٍ</option>
+                <option value="12">12 ثانية</option>
+              </select>
+            </label>
+            <p class="settings-help">الإشعارات والرسائل والأصوات القصيرة لا توقف القراءة؛ تتوقف فقط إذا استمر الكلام طوال المهلة.</p>
+            <div class="speech-pause-status" id="speechPauseStatus">الميزة متوقفة — لا يتم استخدام الميكروفون</div>
+            <div class="speech-mic-diagnostics" id="speechMicDiagnostics" aria-live="polite">التشخيص: لم يبدأ اختبار الميكروفون</div>
+            <p class="settings-help">عند التفعيل سيطلب Windows إذن الميكروفون. إذا لم يعمل، فعّل «السماح لتطبيقات سطح المكتب بالوصول إلى الميكروفون» من إعدادات الخصوصية والأمان ثم أعد المحاولة.</p>
+            <a class="settings-help-link" href="ms-settings:privacy-microphone">فتح إعدادات ميكروفون Windows</a>
+          </fieldset>
+
+          <!-- الفلاتر الصوتية الروحانية -->
+          <fieldset class="settings-group">
+            <legend>🎵 معالجة الصوت الروحانية</legend>
+            <label class="toggle-row">
+              <input id="enableAudioFilters" type="checkbox" checked />
+              <span>تفعيل الفلاتر الصوتية</span>
+            </label>
+            <label>
+              إعداد الصوت
+<select id="audioFilterPreset">
+                <option value="spiritual">روحاني — دفء + وضوح + ضغط ناعم</option>
+                <option value="natural">طبيعي — معالجة خفيفة جداً</option>
+                <option value="bass_warm">جهير دافئ — صوت عميق مريح</option>
+                <option value="crystal">كريستالي — وضوح التجويد</option>
+                <option value="crystal2">كريستال 2 — وضوح فائق</option>
+                <option value="bassboost">تعزيز الباس — قوة مرتفعة</option>
+                <option value="vocal">صوتي — مؤثرات صوتية</option>
+                <option value="none">بدون معالجة — الصوت الخام</option>
+              </select>
+            </label>
+            <div class="filter-status-bar" id="filterStatusBar">
+              <span class="filter-dot active" id="filterDot"></span>
+              <span id="filterStatusText">🎵 روحاني: دفء + وضوح + ضغط ناعم</span>
+            </div>
+          </fieldset>
+        </div>
+      </aside>
+
+      </main>
+
+    <!-- نافذة معلومات المشروع -->
+    <div id="aboutOverlay" class="about-overlay hidden" role="presentation">
+      <section class="about-dialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <button class="icon-button about-close" id="closeAbout" type="button" title="إغلاق" aria-label="إغلاق">✕</button>
+        <div class="about-emblem" aria-hidden="true">س</div>
+        <p class="about-kicker" data-i18n="aboutKicker">مواقيتك بهدوء</p>
+        <h2 id="aboutTitle" data-i18n="aboutTitle">عن سكينة</h2>
+        <p class="about-description" data-i18n="aboutDescription">سكينة رفيق يومي هادئ يجمع مواقيت الصلاة الدقيقة، والقرآن الكريم، والإذاعات، والأذكار والأدعية في واجهة قابلة للتخصيص.</p>
+        <div class="about-features">
+          <span data-i18n="aboutFeature1">مواقيت حسب الموقع</span>
+          <span data-i18n="aboutFeature2">قرآن وإذاعات</span>
+          <span data-i18n="aboutFeature3">أذكار وأدعية موثقة</span>
+          <span data-i18n="aboutFeature4">يعمل محلياً دون تعقيد</span>
+        </div>
+        <div class="about-community">
+          <a class="about-support-link" id="aboutSupportLink" href="https://paypal.me/Sakinaapp" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="aboutSupport">دعم سكينة عبر PayPal</span>
+            <span class="about-support-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="about-support-link about-ai-link" id="aboutAiLink" href="https://manus.im/invitation/AZBJARGSCYBY?utm_source=invitation&amp;utm_medium=social&amp;utm_campaign=copy_link" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="aboutAi">الذكاء الاصطناعي المستخدم في التطوير</span>
+            <span class="about-support-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="about-version"><span data-i18n="aboutVersionLabel">إصدار التطبيق</span> 3.9.2</p>
+      </section>
+    </div>
+
+    <!-- عنصر مشغل صوت الأذان المخفي -->
+    <audio id="adhanAudioPlayer" ></audio>
+
+    <!-- معالج الصوت المتقدم -->
+    <div id="audioProcessorOverlay" class="audio-processor-overlay hidden">
+      <div class="audio-processor-panel">
+        <div class="ap-header">
+          <h3>🎛️ معالج الصوت المتقدم</h3>
+          <button class="icon-button" id="closeAudioProcessor" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="igX" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8b6914"/></linearGradient></defs><line x1="6" y1="6" x2="18" y2="18" stroke="url(#igX)" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="url(#igX)" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="ap-content">
+          <div class="eq-section">
+            <div class="eq-presets">
+              <button class="eq-preset-btn" data-preset="flat">مسطح</button>
+              <button class="eq-preset-btn active" data-preset="spiritual">روحاني</button>
+              <button class="eq-preset-btn" data-preset="bass_boost">باس قوي</button>
+              <button class="eq-preset-btn" data-preset="vocal">صوتي</button>
+              <button class="eq-preset-btn" data-preset="crystal">كريستالي</button>
+              <button class="eq-preset-btn" data-preset="warm">دافئ</button>
+              <button class="eq-preset-btn" data-preset="mosque">مسجد</button>
+            </div>
+            <canvas id="eqCanvas" class="eq-canvas"></canvas>
+            <div class="eq-bands" id="eqBands"></div>
+          </div>
+          <div class="reverb-section">
+            <label class="range-label">
+              حركة الإرتداد (Reverb)
+              <input type="range" id="reverbMix" min="0" max="100" value="30" />
+            </label>
+            <label class="range-label">
+              مدة التلاشي (Decay)
+              <input type="range" id="reverbDecay" min="10" max="80" value="35" />
+            </label>
+          </div>
+          <div class="visualizer-section">
+            <button class="visualizer-mode-btn active" data-mode="frequency">تحليل الترددات</button>
+            <button class="visualizer-mode-btn" data-mode="waveform">الموجة الصوتية</button>
+            <button class="visualizer-mode-btn" data-mode="spectrogram">المقطع الترددي</button>
+            <canvas id="enhancedVisualizerCanvas" class="enhanced-viz-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="enhancements.js"></script>
+    <script src="frequency-analyzer.js"></script>
+    <script src="visual-effects.js"></script>
+    <script src="custom-visualizers.js"></script>
+    <script src="luxury-background.js"></script>
+    <script src="localization.js"></script>
+    <script src="app.js"></script>
+    <script>
+      // تسجيل عامل الخدمة مع تحديث فوري
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").then((reg) => {
+          // فحص دوري للتحديثات (كل ساعة)
+          setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+
+          function showUpdateToast(worker) {
+            if (document.getElementById("sw-update-toast")) return;
+            const toast = document.createElement("div");
+            toast.id = "sw-update-toast";
+            toast.className = "sw-update-toast";
+            toast.innerHTML =
+              '<span>✨ يتوفر تحديث جديد للتطبيق</span>' +
+              '<button type="button" id="swUpdateBtn">تحديث الآن</button>' +
+              '<button type="button" id="swDismissBtn" aria-label="إغلاق">✕</button>';
+            document.body.appendChild(toast);
+            document.getElementById("swUpdateBtn").addEventListener("click", () => {
+              worker.postMessage({ type: "SKIP_WAITING" });
+            });
+            document.getElementById("swDismissBtn").addEventListener("click", () => toast.remove());
+          }
+
+          if (reg.waiting) showUpdateToast(reg.waiting);
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdateToast(newWorker);
+              }
+            });
+          });
+
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+          });
+        }).catch(() => {});
+      }
+    </script>
+  </body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

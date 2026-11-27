@@ -1,0 +1,89 @@
+{
+  "name": "sakina-pwa",
+  "version": "3.9.2",
+  "description": "سكينة: مواقيت الصلاة والقرآن والأذكار في تجربة هادئة قابلة للتخصيص",
+  "main": "desktop-main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:dir": "electron-builder --win dir --x64"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "author": "Sakina",
+  "build": {
+    "appId": "com.sakina.app",
+    "productName": "Sakina",
+    "asar": true,
+    "electronLanguages": [
+      "ar",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "سكينة",
+      "unicode": true,
+      "runAfterFinish": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icons/sakina.ico",
+      "artifactName": "Sakina-Setup-${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "files": [
+      "**/*",
+      "!release{,/**}",
+      "!backups{,/**}",
+      "!node_modules{,/**}",
+      "!downloads{,/**}",
+      "!quran{,/**}",
+      "!نسخة_ويندوز{,/**}",
+      "!ملفات_تطوير_مؤجلة{,/**}",
+      "!دليل_واجهة_سكينة{,/**}",
+      "!.tmp.drivedownload{,/**}",
+      "!.tmp.driveupload{,/**}",
+      "!*.log",
+      "!*.pfx",
+      "!*.cer",
+      "!sakina-tafaseer{,/**}",
+      "!build{,/**}",
+      "!*.md",
+      "!*.bat",
+      "!*.vbs",
+      "!package-lock.json",
+      "!quran-mushaf/thumbs{,/**}",
+      "!docs{,/**}",
+      "!.gitignore",
+      "!.github{,/**}"
+    ],
+    "afterPack": "build/after-pack.cjs"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.5.0": true,
+    "electron-winstaller@5.4.0": true
+  },
+  "homepage": "https://github.com/engkhaldoun2025-del/sakina",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/engkhaldoun2025-del/sakina.git"
+  }
+}

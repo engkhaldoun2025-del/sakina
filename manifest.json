@@ -1,0 +1,50 @@
+{
+  "name": "سكينة — مواقيتك بهدوء",
+  "short_name": "سكينة",
+  "description": "مواقيت الصلاة والقرآن والأذكار في تجربة هادئة قابلة للتخصيص تعمل دون اتصال",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#040508",
+  "theme_color": "#d4af37",
+  "orientation": "any",
+  "categories": ["lifestyle", "utilities", "education"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "القرآن الكريم",
+      "short_name": "القرآن",
+      "description": "فتح قارئ القرآن الكريم",
+      "url": "/?panel=quran"
+    },
+    {
+      "name": "أذكار بعد الصلاة",
+      "short_name": "الأذكار",
+      "description": "فتح لوحة الأذكار",
+      "url": "/?panel=azkar"
+    }
+  ]
+}

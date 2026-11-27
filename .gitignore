@@ -1,0 +1,27 @@
+# Dependencies & build output
+node_modules/
+release/
+نسخة_ويندوز/
+dist/
+
+# Signing keys and certificates — never commit
+*.pfx
+*.p12
+*.cer
+*.key
+*.pem
+
+# Local user data / caches
+quran/
+downloads/
+backups/
+*.log
+.tmp.drivedownload/
+.tmp.driveupload/
+
+# Tafseer source data lives in its own repo (sakina-tafaseer)
+sakina-tafaseer/
+
+# Deferred / private development files
+ملفات_تطوير_مؤجلة/
+تنظيف_المجلد.bat
