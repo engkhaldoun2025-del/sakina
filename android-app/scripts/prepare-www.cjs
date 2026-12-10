@@ -32,22 +32,56 @@ fs.mkdirSync(WWW, { recursive: true });
 for (const f of FILES) fs.copyFileSync(path.join(SRC, f), path.join(WWW, f));
 for (const d of DIRS) copyDir(path.join(SRC, d), path.join(WWW, d));
 fs.copyFileSync(path.join(APP, "shim", "android-shim.js"), path.join(WWW, "android-shim.js"));
+fs.copyFileSync(path.join(APP, "shim", "android-library.js"), path.join(WWW, "android-library.js"));
 
 const SHIM_TAG = '<script src="android-shim.js"></script>';
+const LIB_TAG = '<script src="android-library.js"></script>';
 let injected = 0;
 for (const f of FILES.filter((f) => f.endsWith(".html"))) {
   const file = path.join(WWW, f);
   let html = fs.readFileSync(file, "utf8");
   // أول عنصر في <head> حتى يسبق أي سكربت آخر
   html = html.replace(/<head([^>]*)>/i, (m) => { injected += 1; return m + "\n    " + SHIM_TAG; });
+  // مكتبة التلاوات (تنزيل القرّاء) في الصفحة الرئيسية فقط، بعد كل السكربتات
+  if (f === "index.html") {
+    if (!/<\/body>/i.test(html)) throw new Error("</body> not found in index.html");
+    // رقم إصدار أندرويد في نافذة «حول» (قد يختلف عن إصدار ويندوز)
+    const androidVersion = require(path.join(APP, "package.json")).version;
+    html = html.replace(/(<p class="about-version">[\s\S]*?<\/span>\s*)[\d.]+/, "$1" + androidVersion);
+    html = html.replace(/<\/body>/i, "  " + LIB_TAG + "\n</body>");
+  }
   fs.writeFileSync(file, html);
+}
+
+// الشفرة الأصلية (Java) والموارد تُحفظ في android-app/native بمسار قصير وتُنسخ لمشروع أندرويد عند كل بناء
+const ANDROID_MAIN = path.join(APP, "android", "app", "src", "main");
+const NATIVE = path.join(APP, "native");
+if (fs.existsSync(ANDROID_MAIN) && fs.existsSync(NATIVE)) {
+  const JAVA_DIR = path.join(ANDROID_MAIN, "java", "com", "sakina", "app");
+  for (const f of fs.readdirSync(path.join(NATIVE, "java"))) {
+    if (f.endsWith(".java")) fs.copyFileSync(path.join(NATIVE, "java", f), path.join(JAVA_DIR, f));
+  }
+  copyDir(path.join(NATIVE, "res"), path.join(ANDROID_MAIN, "res"));
+  // إعداد أمان الشبكة (جذر شهادات Let's Encrypt للهواتف القديمة)
+  const manifestPath = path.join(ANDROID_MAIN, "AndroidManifest.xml");
+  let manifest = fs.readFileSync(manifestPath, "utf8");
+  let manifestChanged = false;
+  if (!manifest.includes("android:networkSecurityConfig")) {
+    manifest = manifest.replace(/<application\b/, '<application\n        android:networkSecurityConfig="@xml/network_security_config"');
+    manifestChanged = true;
+  }
+  if (manifest.includes('android:usesCleartextTraffic="true"')) {
+    manifest = manifest.replace(/\s*android:usesCleartextTraffic="true"/g, "");
+    manifestChanged = true;
+  }
+  if (manifestChanged) fs.writeFileSync(manifestPath, manifest);
 }
 
 // الأذان داخل الصفحة يتوقف عندما يتولاه إشعار النظام (وإلا سُمع مرتين)
 const appJs = path.join(WWW, "app.js");
 let js = fs.readFileSync(appJs, "utf8");
-// يقبل نهايات الأسطر LF وCRLF
-const marker = /function playAdhan\(\) \{\r?\n  if \(S\.adhanSound === "none"\) return;/;
+// يقبل أي صيغة داخل playAdhan() ولا ينكسر إذا تغيّر جسم الدالة في app.js
+const marker = /function playAdhan\s*\([^)]*\)\s*\{(?:\r?\n\s*if \(S\.adhanSound === "none"\) return;)?/;
 if (!marker.test(js)) throw new Error("playAdhan() marker not found in app.js — update prepare-www.cjs");
 js = js.replace(marker, (m) => m + "\n  if (window.__sakinaNativeAdhan) return; // أندرويد: الأذان عبر إشعار النظام");
 fs.writeFileSync(appJs, js);

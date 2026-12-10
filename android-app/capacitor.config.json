@@ -14,7 +14,8 @@
       "iconColor": "#D4AF37"
     },
     "SystemBars": {
-      "style": "DARK"
+      "style": "DARK",
+      "insetsHandling": "css"
     }
   },
   "backgroundColor": "#0B1124"

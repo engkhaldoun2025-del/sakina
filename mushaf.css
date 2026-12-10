@@ -565,8 +565,8 @@ html, body {
 
 .page-nav-zone:hover { opacity: 0.6; }
 
-.prev-zone { left: 0; }
-.next-zone { right: 0; }
+.prev-zone { right: 0; }
+.next-zone { left: 0; }
 
 .loading-overlay {
   position: absolute;
@@ -1634,6 +1634,7 @@ body.reciting #app { display: none; }
 }
 
 /* Contrast adjustment for text pages */
+.mushaf-page,
 .mushaf-page.contrast-adjusted {
   filter: contrast(var(--page-contrast, 1));
 }

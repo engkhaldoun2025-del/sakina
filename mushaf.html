@@ -60,15 +60,15 @@
   <footer id="bottomBar" class="bottom-bar">
     <div class="bottom-controls">
       <div class="nav-group">
-        <button id="prevBtn" class="ctrl-btn" title="الصفحة السابقة (←)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        <button id="prevBtn" class="ctrl-btn" title="الصفحة السابقة (→)" aria-label="الصفحة السابقة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
         <div class="page-jump">
           <input type="number" id="pageInput" min="1" max="604" placeholder="صفحة" value="1"/>
           <button id="pageGoBtn" class="small-btn">اذهب</button>
         </div>
-        <button id="nextBtn" class="ctrl-btn" title="الصفحة التالية (→)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <button id="nextBtn" class="ctrl-btn" title="الصفحة التالية (←)" aria-label="الصفحة التالية">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
       </div>
       <div class="action-group">
@@ -166,10 +166,10 @@
     </div>
     <div class="settings-body">
       <div class="setting-group">
-        <label>الراوية</label>
-        <select id="riwayaSelect">
-          <option value="hafs">حفص عن عاصم</option>
-          <option value="warsh">ورش عن نافع</option>
+        <label for="riwayaSelect">الرواية <small style="color:var(--text-muted)">(حفص المتاح حالياً)</small></label>
+        <select id="riwayaSelect" disabled title="تتوفر حالياً بيانات المصحف برواية حفص عن عاصم فقط">
+          <option value="hafs" selected>حفص عن عاصم</option>
+          <option value="warsh" disabled>ورش عن نافع (قريباً)</option>
         </select>
       </div>
       <div class="setting-group">

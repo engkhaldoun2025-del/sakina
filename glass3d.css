@@ -77,7 +77,7 @@ body.glass-light {
 /* ── الألواح الداخلية: الساعة والإذاعة وتنبيه الإقامة ── */
 .top-clock,
 .radio-player,
-.iqamah-alert {
+.iqamah-alert-banner {
   background: var(--g3-spec), var(--g3-fill), var(--g3-tint);
   border: 1px solid var(--g3-border);
   box-shadow: var(--g3-rim), var(--g3-depth-sm);

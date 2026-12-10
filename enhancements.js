@@ -91,10 +91,11 @@
 
         this.convolver.buffer = impulse;
 
-        // Default mix: 70% dry, 30% wet
-        this.dryGain.gain.value = 0.7;
-        this.wetGain.gain.value = 0.3;
+        // Default mix: 100% dry, 0% wet until user enables reverb
+        this.dryGain.gain.value = 1.0;
+        this.wetGain.gain.value = 0.0;
         this.reverbGain.gain.value = 1.0;
+        this._connected = false;
 
         this.ready = true;
       } catch (e) {
@@ -110,6 +111,8 @@
         source.connect(destination);
         return;
       }
+      if (this._connected) return;
+      this._connected = true;
 
       // Dry path
       source.connect(this.dryGain);
@@ -126,18 +129,22 @@
      */
     setMix(value) {
       if (!this.ready) return;
+      const v = Math.max(0, Math.min(1, Number(value) || 0));
       const t = 0.3;
-      this.dryGain.gain.setTargetAtTime(1 - value * 0.7, this.convolver.context.currentTime, t);
-      this.wetGain.gain.setTargetAtTime(value * 0.5, this.convolver.context.currentTime, t);
+      this.dryGain.gain.setTargetAtTime(1 - v * 0.5, this.convolver.context.currentTime, t);
+      this.wetGain.gain.setTargetAtTime(v * 0.55, this.convolver.context.currentTime, t);
     },
 
     /**
      * Set decay time dynamically
      */
     async setDecayTime(ctx, time) {
-      if (!this.ready) return;
+      if (!ctx) return;
+      if (!this.ready) await this.init(ctx);
+      if (!this.ready || !this.convolver) return;
+      const clamped = Math.max(0.15, Math.min(5.0, Number(time) || 1.5));
       const impulse = await this.generateImpulseResponse(ctx, {
-        decayTime: time,
+        decayTime: clamped,
         fadeInTime: 0.02,
         lpFreqStart: 14000,
         lpFreqEnd: 600,
@@ -212,6 +219,19 @@
       });
       lastNode.connect(this.analyser);
       this.analyser.connect(destination);
+    },
+
+    connectChain(source, destination) {
+      if (!this.ready || !this.bands.length) {
+        source.connect(destination);
+        return;
+      }
+      let lastNode = source;
+      this.bands.forEach(band => {
+        lastNode.connect(band);
+        lastNode = band;
+      });
+      lastNode.connect(destination);
     },
 
     /**

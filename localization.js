@@ -38,7 +38,42 @@
       tabTasbih: "تسبيح",
       tabEvents: "مناسبات",
       tabTracker: "متتبع",
-      tabZakat: "زكاة"
+      tabZakat: "زكاة",
+      iqamahPrefix: "حان الآن وقت الصلاة. الإقامة بعد:",
+      apTitle: "🎛️ معالج الصوت المتقدم",
+      eqFlat: "مسطح",
+      eqSpiritual: "روحاني",
+      eqBassBoost: "باس قوي",
+      eqVocal: "صوتي",
+      eqCrystal: "كريستالي",
+      eqWarm: "دافئ",
+      eqMosque: "مسجد",
+      reverbMixLabel: "حركة الإرتداد (Reverb)",
+      reverbDecayLabel: "مدة التلاشي (Decay)",
+      vizFreq: "تحليل الترددات",
+      vizWave: "الموجة الصوتية",
+      vizSpec: "المقطع الترددي",
+      settingsLegendLocation: "الموقع والوقت",
+      settingsLegendAppearance: "المظهر والسمات",
+      settingsLegendAudio: "الأصوات والتنبيهات",
+      settingsLegendFilters: "🎵 معالجة الصوت الروحانية",
+      labelLocation: "الموقع الجغرافي",
+      labelCalcMethod: "طريقة حساب الفجر والعشاء",
+      labelIqamah: "وقت الإقامة (بالدقائق بعد الأذان)",
+      labelGlassMode: "نمط الزجاج (داكن / مضيء)",
+      labelDigitStyle: "نمط وخط الأرقام",
+      labelColorTheme: "السمة اللونية الفاخرة",
+      labelDigitAnim: "حركة وهالة الأرقام",
+      labelBgMode: "الخلفية الفخمة المتحركة (تأثير واجهة أمامي زجاجي)",
+      labelDigitSize: "حجم أرقام العداد",
+      labelAdhanSound: "صوت الأذان عند دخول الوقت",
+      labelTickSound: "صوت نبض الثواني",
+      labelEnableSeconds: "تشغيل صوت نبض الثواني تلقائياً",
+      labelUse24h: "تنسيق 24 ساعة للصلوات",
+      labelSpeechPause: "إيقاف القراءة عند استمرار الكلام (مع مهلة تأكد) وإعادة التحقق من الهدوء بعد 30 ثانية",
+      labelSpeechConfirm: "مهلة التأكد من وجود كلام قبل الإيقاف:",
+      labelEnableFilters: "تفعيل الفلاتر الصوتية",
+      labelFilterPreset: "إعداد الصوت"
     },
     en: {
       documentTitle: "Sakina — Prayer Times, Peacefully",
@@ -73,7 +108,42 @@
       tabTasbih: "Tasbih",
       tabEvents: "Events",
       tabTracker: "Tracker",
-      tabZakat: "Zakat"
+      tabZakat: "Zakat",
+      iqamahPrefix: "Prayer time has begun. Iqamah in:",
+      apTitle: "🎛️ Advanced Audio Processor",
+      eqFlat: "Flat",
+      eqSpiritual: "Spiritual",
+      eqBassBoost: "Bass Boost",
+      eqVocal: "Vocal",
+      eqCrystal: "Crystal",
+      eqWarm: "Warm",
+      eqMosque: "Mosque",
+      reverbMixLabel: "Reverb Mix",
+      reverbDecayLabel: "Decay Time",
+      vizFreq: "Frequency",
+      vizWave: "Waveform",
+      vizSpec: "Spectrogram",
+      settingsLegendLocation: "Location & Time",
+      settingsLegendAppearance: "Appearance & Themes",
+      settingsLegendAudio: "Audio & Alerts",
+      settingsLegendFilters: "🎵 Spiritual Audio Processing",
+      labelLocation: "Location",
+      labelCalcMethod: "Calculation Method",
+      labelIqamah: "Iqamah Delay (minutes after Adhan)",
+      labelGlassMode: "Glass Mode (Dark / Light)",
+      labelDigitStyle: "Countdown Digit Style",
+      labelColorTheme: "Color Theme",
+      labelDigitAnim: "Digit Animation",
+      labelBgMode: "Animated Background",
+      labelDigitSize: "Countdown Digit Size",
+      labelAdhanSound: "Adhan Sound",
+      labelTickSound: "Seconds Tick Sound",
+      labelEnableSeconds: "Play seconds tick automatically",
+      labelUse24h: "24-hour clock format",
+      labelSpeechPause: "Auto-pause recitation on sustained speech (with confirmation) and re-check after 30s",
+      labelSpeechConfirm: "Speech confirmation delay before pausing:",
+      labelEnableFilters: "Enable audio filters",
+      labelFilterPreset: "Audio Preset"
     }
   };
 
@@ -90,7 +160,8 @@
     ["aboutSupport", "aboutSupport"],
     ["aboutAi", "aboutAi"],
     ["aboutVersionLabel", "aboutVersionLabel"],
-    ["refreshButton", "refreshNow"]
+    ["refreshButton", "refreshNow"],
+    ["iqamahPrefix", "iqamahPrefix"]
   ];
 
   const labelledButtons = {
@@ -101,8 +172,8 @@
     soundToggle: "sound",
     fullscreenButton: "fullscreen",
     aboutButton: "aboutButton",
-      aboutSupportLink: "aboutSupport",
-      aboutAiLink: "aboutAi",
+    aboutSupportLink: "aboutSupport",
+    aboutAiLink: "aboutAi",
     languageButton: "languageTitle"
   };
 
@@ -131,6 +202,49 @@
     if (!element) return;
     element.title = label;
     element.setAttribute("aria-label", label);
+  }
+
+  function setLabelBeforeControl(controlId, text) {
+    const ctrl = document.getElementById(controlId);
+    const label = ctrl && ctrl.closest("label");
+    if (!label || !text) return;
+    for (const node of label.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        node.textContent = "\n              " + text + "\n              ";
+        return;
+      }
+    }
+    const span = label.querySelector("span");
+    if (span) span.textContent = text;
+  }
+
+  function applySettingsTranslations(copy) {
+    const legends = document.querySelectorAll("#settingsPanel .settings-group > legend");
+    const legendKeys = ["settingsLegendLocation", "settingsLegendAppearance", "settingsLegendAudio", "settingsLegendFilters"];
+    legends.forEach((leg, i) => {
+      const k = legendKeys[i];
+      if (k && copy[k]) leg.textContent = copy[k];
+    });
+    const controlLabelMap = [
+      ["locationSelector", "labelLocation"],
+      ["calcMethod", "labelCalcMethod"],
+      ["iqamahDuration", "labelIqamah"],
+      ["glassThemeMode", "labelGlassMode"],
+      ["digitStyle", "labelDigitStyle"],
+      ["colorTheme", "labelColorTheme"],
+      ["digitAnimation", "labelDigitAnim"],
+      ["backgroundMode", "labelBgMode"],
+      ["digitSize", "labelDigitSize"],
+      ["adhanSound", "labelAdhanSound"],
+      ["tickSound", "labelTickSound"],
+      ["enableSecondsSound", "labelEnableSeconds"],
+      ["use24hClock", "labelUse24h"],
+      ["enableSpeechPause", "labelSpeechPause"],
+      ["speechConfirmSeconds", "labelSpeechConfirm"],
+      ["enableAudioFilters", "labelEnableFilters"],
+      ["audioFilterPreset", "labelFilterPreset"]
+    ];
+    controlLabelMap.forEach(([id, key]) => setLabelBeforeControl(id, copy[key]));
   }
 
   function applyLanguage(nextLanguage, announce = false) {
@@ -168,6 +282,7 @@
     if (azkarHeader && copy.islamicPanelTitle) azkarHeader.textContent = copy.islamicPanelTitle;
     const settingsHeader = document.querySelector("#settingsPanel .panel-header h2");
     if (settingsHeader && copy.settingsPanelTitle) settingsHeader.textContent = copy.settingsPanelTitle;
+    applySettingsTranslations(copy);
 
     Object.entries(labelledButtons).forEach(([id, key]) => {
       setButtonLabel(document.getElementById(id), copy[key]);
@@ -175,6 +290,7 @@
     setButtonLabel(document.getElementById("closeAbout"), copy.close);
     setButtonLabel(document.getElementById("closeAzkar"), copy.close);
     setButtonLabel(document.getElementById("closeSettings"), copy.close);
+    setButtonLabel(document.getElementById("closeAudioProcessor"), copy.close);
 
     const settingsLabel = document.querySelector("#settingsButton span");
     if (settingsLabel) settingsLabel.textContent = copy.settings;
@@ -204,7 +320,7 @@
 
   function closeAbout() {
     const overlay = document.getElementById("aboutOverlay");
-    if (!overlay) return;
+    if (!overlay || overlay.classList.contains("hidden")) return;
     overlay.classList.add("hidden");
     overlay.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");

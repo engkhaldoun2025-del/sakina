@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  سكينة 3.9.6 — إعدادات أمان الشبكة
+  - السماح بـ http للإذاعات القديمة الديناميكية (Icecast/Shoutcast من واجهة MP3Quran ومنفذ 8000/8095)،
+    مع حظر العناوين الخاصة والمحلية في SakinaWebViewClient.isSafeUrl().
+  - إضافة جذر ISRG Root X1 (Let's Encrypt) إلى جذور النظام: هواتف أندرويد 7.0 وما قبل
+    تحديثات الشهادات لا تثق به، فيفشل الاتصال بخوادم التلاوات من داخل التطبيق.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

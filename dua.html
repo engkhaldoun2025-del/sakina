@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
 <title>خزينة الأدعية والأذكار — سكينة</title>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -2232,15 +2232,27 @@ document.addEventListener("DOMContentLoaded", function() {
   if (!tabs || !leftBtn || !rightBtn) return;
 
   function updateButtons() {
-    var atEnd = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 2;
-    var atStart = tabs.scrollLeft <= 2;
-    leftBtn.style.display = atEnd ? "none" : "flex";
-    rightBtn.style.display = atStart ? "none" : "flex";
+    var maxScroll = Math.max(0, tabs.scrollWidth - tabs.clientWidth);
+    if (maxScroll <= 2) {
+      leftBtn.style.display = "none";
+      rightBtn.style.display = "none";
+      return;
+    }
+    var isRtl = getComputedStyle(tabs).direction === "rtl";
+    if (isRtl) {
+      var dist = Math.abs(tabs.scrollLeft);
+      rightBtn.style.display = dist <= 2 ? "none" : "flex";
+      leftBtn.style.display = dist >= maxScroll - 2 ? "none" : "flex";
+    } else {
+      leftBtn.style.display = tabs.scrollLeft <= 2 ? "none" : "flex";
+      rightBtn.style.display = tabs.scrollLeft >= maxScroll - 2 ? "none" : "flex";
+    }
   }
 
-  leftBtn.addEventListener("click", function() { tabs.scrollBy({ left: 200, behavior: "smooth" }); });
-  rightBtn.addEventListener("click", function() { tabs.scrollBy({ left: -200, behavior: "smooth" }); });
+  leftBtn.addEventListener("click", function() { tabs.scrollBy({ left: -200, behavior: "smooth" }); });
+  rightBtn.addEventListener("click", function() { tabs.scrollBy({ left: 200, behavior: "smooth" }); });
   tabs.addEventListener("scroll", updateButtons);
+  window.addEventListener("resize", updateButtons);
 
   var observer = new MutationObserver(updateButtons);
   observer.observe(tabs, { childList: true, subtree: true });

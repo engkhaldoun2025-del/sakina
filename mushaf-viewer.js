@@ -27,9 +27,32 @@ let bookmarks = [];
 let tafseerCache = {};
 let currentTafseerBook = "muyassar";
 let dataReady = false;
+let metadataError = false;
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[ch]));
+}
+
+function normalizeArabicSearch(text) {
+  return String(text || "")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0615-\u061A\u08F0-\u08FF\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 function log(msg, ...args) {
   console.log(`[المصحف] ${msg}`, ...args);
@@ -59,6 +82,8 @@ function loadState() {
 }
 
 async function loadMetadata() {
+  metadataError = false;
+  dataReady = false;
   try {
     [surahData, chapterData, thumnData, quranData] = await Promise.all([
       loadJSON(META_DIR + "surah.json"),
@@ -70,6 +95,7 @@ async function loadMetadata() {
     indexQuranData();
     dataReady = true;
   } catch (e) {
+    metadataError = true;
     log("Metadata load failed:", e);
   }
 }
@@ -79,36 +105,40 @@ function indexQuranData() {
   for (const v of quranData) {
     const p = v.page_id;
     if (!pageVerses[p]) pageVerses[p] = [];
+    v._searchNorm = normalizeArabicSearch(v.standard || v.uthmani || "");
     pageVerses[p].push(v);
   }
   log(`Indexed ${Object.keys(pageVerses).length} pages`);
 }
 
 function getSurahByPage(page) {
+  if (!surahData.length) return null;
   let found = surahData[0];
   for (const s of surahData) {
     if (s.startingPage <= page) found = s;
     else break;
   }
-  return found;
+  return found || null;
 }
 
 function getJuzByPage(page) {
+  if (!chapterData.length) return null;
   let found = chapterData[0];
   for (const c of chapterData) {
     if (c.startingPage <= page) found = c;
     else break;
   }
-  return found;
+  return found || null;
 }
 
 function getThumnByPage(page) {
+  if (!thumnData.length) return null;
   let found = thumnData[0];
   for (const t of thumnData) {
     if (t.startingPage <= page) found = t;
     else break;
   }
-  return { hizb: found.hizb_number, thumn: found.thumn };
+  return found ? { hizb: found.hizb_number, thumn: found.thumn } : null;
 }
 
 function getSurahByNumber(num) {
@@ -134,6 +164,31 @@ function renderPage(page) {
   const container = $("#pageContent");
   const overlay = $("#loadingOverlay");
   if (!container) return;
+
+  if (!dataReady) {
+    if (metadataError) {
+      if (overlay) overlay.style.display = "none";
+      container.innerHTML =
+        '<div class="mushaf-page contrast-adjusted" style="justify-content:center;align-items:center;text-align:center;gap:14px">' +
+          '<p style="color:var(--accent-gold);font-size:1.15rem;font-weight:700">تعذر تحميل بيانات المصحف الشريف</p>' +
+          '<p style="color:var(--text-muted);font-size:0.9rem">تحقق من توفر الملفات المحلية أو الاتصال بالشبكة ثم أعد المحاولة.</p>' +
+          '<button type="button" id="mushafRetryLoadBtn" class="small-btn" style="padding:8px 20px;font-size:0.9rem">إعادة المحاولة</button>' +
+        '</div>';
+      const retryBtn = $("#mushafRetryLoadBtn");
+      if (retryBtn) {
+        retryBtn.addEventListener("click", async () => {
+          if (overlay) overlay.style.display = "flex";
+          await loadMetadata();
+          if (dataReady) populateSurahs();
+          renderPage(state.page);
+        });
+      }
+      updateControls();
+      return;
+    }
+    if (overlay) overlay.style.display = "flex";
+    return;
+  }
 
   if (overlay) overlay.style.display = "flex";
 
@@ -178,7 +233,7 @@ function buildPageHTML(pageNum) {
   }
 
   // Begin outer page wrapper (golden border, background)
-  parts.push('<div class="mushaf-page">');
+  parts.push('<div class="mushaf-page contrast-adjusted">');
 
   // Begin flowing text container
   parts.push('<div class="mushaf-text">');
@@ -260,7 +315,7 @@ function updateInfo() {
   if (jn && juz) jn.textContent = juz.name;
 
   const hd = $("#hizbDisplay");
-  if (hd) hd.textContent = "الحزب " + thumn.hizb + " - الربع " + thumn.thumn;
+  if (hd) hd.textContent = thumn ? ("الحزب " + thumn.hizb + " - الربع " + thumn.thumn) : "";
 
   const pf = $("#progressFill");
   if (pf) pf.style.width = ((state.page / TOTAL_PAGES) * 100) + "%";
@@ -478,9 +533,9 @@ async function loadTafseer(book, sura, aya) {
       return;
     }
     content.innerHTML = verses.map(v =>
-      '<div data-aya="' + v.aya + '" style="margin-bottom:16px;border-bottom:1px solid var(--border-glass);padding-bottom:12px' + (v.aya === aya ? ';background:rgba(212,175,55,0.06);border-radius:8px;padding:12px' : '') + '">' +
-        '<strong style="color:var(--accent-gold);font-size:0.85rem">الآية ' + v.aya + '</strong>' +
-        '<div style="margin-top:6px;font-size:' + state.fontSize + 'px">' + v.text + '</div>' +
+      '<div data-aya="' + escapeHtml(v.aya) + '" style="margin-bottom:16px;border-bottom:1px solid var(--border-glass);padding-bottom:12px' + (v.aya === aya ? ';background:rgba(212,175,55,0.06);border-radius:8px;padding:12px' : '') + '">' +
+        '<strong style="color:var(--accent-gold);font-size:0.85rem">الآية ' + escapeHtml(v.aya) + '</strong>' +
+        '<div class="tafseer-verse-text" style="margin-top:6px;font-size:' + state.fontSize + 'px">' + escapeHtml(v.text) + '</div>' +
       '</div>'
     ).join("");
     renderTafseerOffline(book);
@@ -564,18 +619,23 @@ function applyTheme(theme) {
 }
 
 function applyContrast(val) {
-  state.contrast = parseFloat(val);
+  const parsed = parseFloat(val);
+  state.contrast = Number.isFinite(parsed) ? Math.max(0.5, Math.min(1.5, parsed)) : 1;
+  document.documentElement.style.setProperty("--page-contrast", String(state.contrast));
   const page = $(".mushaf-page");
   if (page) {
-    page.style.setProperty("--page-contrast", state.contrast);
+    page.classList.add("contrast-adjusted");
+    page.style.setProperty("--page-contrast", String(state.contrast));
   }
   saveState();
 }
 
 function changeRiwaya(riwaya) {
-  state.riwaya = riwaya;
+  state.riwaya = "hafs";
+  const sel = $("#riwayaSelect");
+  if (sel) sel.value = "hafs";
   saveState();
-  showToast("تم التبديل إلى رواية " + (riwaya === "warsh" ? "ورش" : "حفص") + " (النص الموحد)");
+  showToast("تتوفر حالياً بيانات المصحف برواية حفص عن عاصم فقط");
 }
 
 // ─── Search ───
@@ -599,14 +659,20 @@ function closeSearch() {
 async function doSearch(query) {
   const results = $("#searchResults");
   if (!results || !query.trim()) return;
+  if (!dataReady) {
+    results.innerHTML = '<p class="tafseer-placeholder">بيانات المصحف غير محمّلة بعد</p>';
+    return;
+  }
   results.innerHTML = '<p class="tafseer-placeholder">جاري البحث...</p>';
 
   try {
-    const q = query.trim();
+    const qRaw = query.trim();
+    const qNorm = normalizeArabicSearch(qRaw);
     const matches = [];
     for (let i = 0; i < quranData.length; i++) {
       const v = quranData[i];
-      if (v.uthmani && v.uthmani.includes(q)) {
+      const norm = v._searchNorm || normalizeArabicSearch(v.standard || v.uthmani || "");
+      if ((qNorm && norm.includes(qNorm)) || (v.uthmani && v.uthmani.includes(qRaw))) {
         matches.push(v);
         if (matches.length >= 50) break;
       }
@@ -618,10 +684,10 @@ async function doSearch(query) {
     }
 
     results.innerHTML = matches.map(v => {
-      const surahName = (surahData[v.sura_id - 1] || {}).name || "سورة " + v.sura_id;
-      return `<button class="search-result-item" data-sura="${v.sura_id}" data-aya="${v.aya_id}" data-page="${v.page_id}">
-        <div class="search-result-surah">${surahName} — آية ${v.aya_id} (صفحة ${v.page_id})</div>
-        <div class="search-result-text">${v.uthmani}</div>
+      const surahName = (surahData[v.sura_id - 1] || {}).name || ("سورة " + v.sura_id);
+      return `<button class="search-result-item" data-sura="${escapeHtml(v.sura_id)}" data-aya="${escapeHtml(v.aya_id)}" data-page="${escapeHtml(v.page_id)}">
+        <div class="search-result-surah">${escapeHtml(surahName)} — آية ${escapeHtml(v.aya_id)} (صفحة ${escapeHtml(v.page_id)})</div>
+        <div class="search-result-text">${escapeHtml(v.uthmani)}</div>
       </button>`;
     }).join("");
 
@@ -724,8 +790,9 @@ function initTouch() {
     if (!swiping) return;
     const dx = e.changedTouches[0].clientX - sx;
     if (Math.abs(dx) > 40) {
-      if (dx > 0) prevPage();
-      else nextPage();
+      // في القراءة العربية من اليمين إلى اليسار: السحب يميناً ينتقل للصفحة التالية (الموجودة يساراً)
+      if (dx > 0) { nextPage(); playFlipSound(); }
+      else { prevPage(); playFlipSound(); }
     }
     sx = 0; sy = 0; swiping = false;
   }, { passive: true });
@@ -734,12 +801,25 @@ function initTouch() {
 // ─── Wake Lock ───
 let wakeLock = null;
 async function requestWakeLock() {
-  if (!state.keepAwake || !navigator.wakeLock) return;
+  if (!state.keepAwake || !navigator.wakeLock || document.visibilityState !== "visible") return;
+  if (wakeLock) return;
   try {
     wakeLock = await navigator.wakeLock.request("screen");
     wakeLock.addEventListener("release", () => { wakeLock = null; });
   } catch {}
 }
+function releaseWakeLock() {
+  if (wakeLock) {
+    try { wakeLock.release(); } catch {}
+    wakeLock = null;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestWakeLock();
+  else releaseWakeLock();
+});
+window.addEventListener("pagehide", releaseWakeLock);
+window.addEventListener("beforeunload", releaseWakeLock);
 
 // ─── Flip Sound ───
 let flipAudioCtx = null;
@@ -852,7 +932,10 @@ function initEvents() {
   $("#themeSelect").addEventListener("change", function () { applyTheme(this.value); });
   $("#contrastRange").addEventListener("input", function () { applyContrast(this.value); });
   $("#fontSizeRange").addEventListener("input", function () {
-    state.fontSize = parseInt(this.value, 10);
+    state.fontSize = parseInt(this.value, 10) || 16;
+    document.querySelectorAll("#tafseerContent .tafseer-verse-text").forEach((el) => {
+      el.style.fontSize = state.fontSize + "px";
+    });
     saveState();
   });
   $("#flipSoundToggle").addEventListener("change", function () { state.flipSound = this.checked; saveState(); });
@@ -860,7 +943,7 @@ function initEvents() {
     state.keepAwake = this.checked;
     saveState();
     if (state.keepAwake) requestWakeLock();
-    else if (wakeLock) { wakeLock.release(); wakeLock = null; }
+    else releaseWakeLock();
   });
 
   // Search
@@ -1423,11 +1506,13 @@ function startRecitation(initialVerseIdx) {
   function tryNext() {
     if (srcIdx >= urls.length) { setBtn(false); setReciteStatus("✕ تعذر تحميل التلاوة"); showToast("تعذر تحميل التلاوة"); return; }
     var a = new Audio();
-    a.crossOrigin = "anonymous";
     var currentUrl = urls[srcIdx++];
+    if (currentUrl.startsWith(SERVER) || currentUrl.startsWith("/")) {
+      a.crossOrigin = "anonymous";
+    }
     setReciteStatus("جارٍ تحميل التلاوة ومزامنة الآيات… [" + srcIdx + "/" + urls.length + "]");
     a.addEventListener("error", function() {
-      if (rec.audio === a) { rec.audio = null; rec.playing = false; }
+      if (rec.audio === a) { rec.audio = null; rec.playing = false; stopReciteTick(); }
       a.remove();
       tryNext();
     }, { once: true });
@@ -1444,6 +1529,7 @@ function startRecitation(initialVerseIdx) {
       });
       a.play().catch(function() {
         if (rec.audio === a) { rec.audio = null; rec.playing = false; }
+        stopReciteTick();
         tryNext();
       });
       updateVerseIndicator();
@@ -1695,9 +1781,10 @@ async function init() {
   }
 
   loadState();
+  applyTheme(state.theme);
+  applyContrast(state.contrast);
   await loadMetadata();
   populateSurahs();
-  applyTheme(state.theme);
 
   initEvents();
   initTouch();

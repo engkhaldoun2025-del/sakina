@@ -447,21 +447,19 @@ body.huge-digits .prayer-chip {
   padding: 8px 8px;
 }
 
-.settings-panel.closed {
+.settings-panel.closed,
+.azkar-panel.closed {
   display: none !important;
 }
 
 .app-shell.settings-collapsed,
-.app-shell:has(.settings-panel.closed) {
+.app-shell:has(.settings-panel.closed):has(.azkar-panel.closed) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.settings-panel.open {
-  display: flex !important;
-  transform: translateX(0) !important;
-}
-
+.settings-panel.open,
 .azkar-panel.open {
+  display: flex !important;
   transform: translateX(0) !important;
 }
 
@@ -1347,19 +1345,6 @@ body.glass-light .digit-lost span {
 /* =========================================
    لوحة الخدمات الإسلامية (اللوحة الشاملة)
    ========================================= */
-
-.azkar-panel {
-  position: fixed;
-  top: clamp(10px, 2vw, 24px);
-  bottom: clamp(10px, 2vw, 24px);
-  right: clamp(10px, 2vw, 24px);
-  transform: translateX(110%);
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.azkar-panel.open {
-  transform: translateX(0);
-}
 
 .azkar-tabs {
   display: flex;
@@ -2941,7 +2926,7 @@ input:focus-visible {
   letter-spacing: 0.3px;
   white-space: nowrap;
 }
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .top-clock { position: static; transform: none; order: -1; width: 100%; flex-direction: row; justify-content: center; gap: 12px; padding: 6px 14px; }
   .topbar { flex-wrap: wrap; }
 }
@@ -4234,7 +4219,9 @@ body.modal-open { overflow: hidden; }
 .about-support-arrow { font-size: 1rem; line-height: 1; }
 .about-version { position: relative; margin: 0; color: rgba(220, 213, 188, 0.62); font-family: "Outfit", "Tajawal", sans-serif; font-size: 0.73rem; }
 html.is-english, html.is-english body { font-family: "Outfit", "Tajawal", sans-serif; }
-html.is-english .topbar, html.is-english .settings-panel, html.is-english .azkar-panel, html.is-english .about-dialog { direction: ltr; }
+html.is-english .topbar, html.is-english .settings-panel, html.is-english .azkar-panel, html.is-english .about-dialog, html.is-english .audio-processor-panel { direction: ltr; }
+html.is-english .radio-search, html.is-english .speech-mic-diagnostics, html.is-english .azkar-tabs, html.is-english .adhan-notif-inner { direction: ltr; }
+html.not-windows .windows-only-mic { display: none !important; }
 html.is-english .about-emblem { font-family: "Outfit", sans-serif; font-size: 2.1rem; }
 @keyframes aboutFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes aboutSlideIn { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }

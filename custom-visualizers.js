@@ -12,6 +12,8 @@
   let isRunning = false;
   let frameId = null;
   let anlFull = null;
+  let connectedSource = null;
+  let zeroFrames = 0;
   let fqF = new Uint8Array(2048);
   let tmF = new Uint8Array(2048);
   let fqL = new Uint8Array(2048);
@@ -55,20 +57,26 @@
   }
 
   // ── Canvas context ────────────────────────────────────────────
-  // gc() resets canvas.width every call (clearing it). We use that
-  // to pre-fill with the themed background before each draw function.
+  // Resize only when dimensions or DPR actually change; clear via clearRect.
   function gc(id){
     const c=document.getElementById(id||CV_CANVAS);
     if(!c)return null;
     const w=c.offsetWidth,h=c.offsetHeight;
-    if(w>0)c.width=w;   // clears canvas to transparent
-    if(h>0)c.height=h;
-    if(!c.width||!c.height)return null;
-    const x=c.getContext('2d');
+    if(!w||!h)return null;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(c._cvW!==w||c._cvH!==h||c._cvDpr!==dpr){
+      c.width=Math.round(w*dpr);
+      c.height=Math.round(h*dpr);
+      c._cvW=w;c._cvH=h;c._cvDpr=dpr;
+    }
+    const x=c._cvCtx||(c._cvCtx=c.getContext('2d'));
+    if(!x)return null;
+    x.setTransform(dpr,0,0,dpr,0,0);
+    x.clearRect(0,0,w,h);
     // Pre-fill with page background so draw functions inherit theme color
     x.fillStyle=_bgColor;
-    x.fillRect(0,0,c.width,c.height);
-    return{x,W:c.width,H:c.height};
+    x.fillRect(0,0,w,h);
+    return{x,W:w,H:h};
   }
   function avg(a,s,e){const ee=Math.min(e,a.length);const n=ee-s;if(n<=0)return 0;let t=0;for(let i=s;i<ee;i++)t+=a[i];return t/n;}
   function hsl(h,s,l){return`hsl(${h},${s}%,${l}%)`;}
@@ -385,18 +393,19 @@
     x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,W,H);
     const t=gS(id,'t',0);sS(id,'t',t+.016);
     const n=32;
-    const apex={x:0,y:-Math.min(W,H)*.28,z:0};
+    const apex={x:0,y:-1.1,z:0};
     const base=Array.from({length:n},(_,i)=>{
       const a=i/n*Math.PI*2+t,fi=Math.floor(i/n*80),fv=fqF[fi]/255;
-      const r=Math.min(W,H)*.28*(1+fv*.5);
-      return{x:Math.cos(a)*r,y:Math.min(W,H)*.25,z:Math.sin(a)*r,fv,i};
+      const r=1.1*(1+fv*.5);
+      return{x:Math.cos(a)*r,y:0.9,z:Math.sin(a)*r,fv,i};
     });
+    const fov=Math.min(W,H)*1.4;
     const apexR=rx(ry(apex,t*.3),.35);
-    const apexP=proj(apexR.x,apexR.y,apexR.z,W,H,300,4);
+    const apexP=proj(apexR.x,apexR.y,apexR.z,W,H,fov,4);
     base.forEach((b,i)=>{
       const next=base[(i+1)%n];
-      let bP=rx(ry(b,t*.3),.35),bPp=proj(bP.x,bP.y,bP.z,W,H,300,4);
-      let nP=rx(ry(next,t*.3),.35),nPp=proj(nP.x,nP.y,nP.z,W,H,300,4);
+      let bP=rx(ry(b,t*.3),.35),bPp=proj(bP.x,bP.y,bP.z,W,H,fov,4);
+      let nP=rx(ry(next,t*.3),.35),nPp=proj(nP.x,nP.y,nP.z,W,H,fov,4);
       if(!apexP||!bPp||!nPp)return;
       x.beginPath();x.moveTo(apexP.x,apexP.y);x.lineTo(bPp.x,bPp.y);x.lineTo(nPp.x,nPp.y);x.closePath();
       x.fillStyle=hsla((i/n*360+t*25)%360,80,12+b.fv*30,.5);x.fill();
@@ -517,13 +526,14 @@
     x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,W,H);
     const t=gS(id,'t2',0);sS(id,'t2',t+.008);
     const bass=avg(fqF,0,10)/255;
-    const scale=Math.min(W,H)*.38;
+    const scale=1.6;
+    const fov=Math.min(W,H)*1.4;
     const pts=ST[id].stars.map((s,i)=>{
       const fi=Math.floor(i/500*80),fv=fqF[fi]/255;
       const a=s.angle+t*(1.5-s.r)+fv*.2,r=s.r*scale*(1+bass*.2);
       let v3={x:Math.cos(a)*r,y:s.h*scale,z:Math.sin(a)*r};
       v3=rx(v3,.55);
-      const p=proj(v3.x,v3.y,v3.z,W,H,300,4.5);
+      const p=proj(v3.x,v3.y,v3.z,W,H,fov,4.5);
       return p?{p,z:v3.z,fv,hue:s.hue,size:s.size}:null;
     }).filter(Boolean).sort((a,b)=>a.z-b.z);
     pts.forEach(({p,fv,hue,size})=>{
@@ -582,7 +592,7 @@
   },
 
   // ── Creative ─────────────────────────────────────────────────
-  particles(id){if(!ST[id])ST[id]={ps:[]};const g=gc(id);if(!g)return;const{x,W,H}=g;x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);const bass=avg(fqF,0,8)/255;if(beatFlash>.55)for(let i=0;i<Math.floor(bass*14);i++)ST[id].ps.push({x:W/2+(Math.random()-.5)*80,y:H/2+(Math.random()-.5)*80,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,life:1,hue:Math.random()*360,r:2+Math.random()*5});ST[id].ps=ST[id].ps.filter(p=>p.life>0);ST[id].ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.97;p.life-=.022;x.beginPath();x.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);x.fillStyle=`hsla(${p.hue},90%,65%,${p.life})`;x.fill();});},
+  particles(id){if(!ST[id])ST[id]={ps:[]};const g=gc(id);if(!g)return;const{x,W,H}=g;x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);const bass=avg(fqF,0,8)/255;const spawn=beatFlash>.4?Math.max(2,Math.floor(bass*14)):(bass>.04?Math.max(1,Math.floor(bass*6)):0);for(let i=0;i<spawn;i++)ST[id].ps.push({x:W/2+(Math.random()-.5)*80,y:H/2+(Math.random()-.5)*80,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,life:1,hue:Math.random()*360,r:2+Math.random()*5});ST[id].ps=ST[id].ps.filter(p=>p.life>0);ST[id].ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.vx*=.97;p.life-=.022;x.beginPath();x.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);x.fillStyle=`hsla(${p.hue},90%,65%,${p.life})`;x.fill();});},
 
   ripple(id){if(!ST[id])ST[id]={rs:[]};const g=gc(id);if(!g)return;const{x,W,H}=g;x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);if(beatFlash>.62)ST[id].rs.push({x:W*(.2+Math.random()*.6),y:H*(.2+Math.random()*.6),r:0,life:1,hue:180+Math.random()*60,str:avg(fqF,0,20)/255});ST[id].rs=ST[id].rs.filter(r=>r.life>0);ST[id].rs.forEach(r=>{r.r+=3+r.str*4;r.life-=.02;x.beginPath();x.arc(r.x,r.y,r.r,0,Math.PI*2);x.strokeStyle=`hsla(${r.hue},75%,55%,${r.life*.7})`;x.lineWidth=1.8*r.life;x.stroke();});x.strokeStyle='rgba(0,160,220,.22)';x.lineWidth=1;x.beginPath();for(let i=0;i<tmF.length;i+=4){const px=i/tmF.length*W,py=(tmF[i]/128-1)*H*.14+H/2;i===0?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();},
 
@@ -600,11 +610,11 @@
 
   fractal(id){const g=gc(id);if(!g)return;const{x,W,H}=g;x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,W,H);const t=gS(id,'t',0);sS(id,'t',t+.014);const bass=avg(fqF,0,10)/255;function br(px,py,ang,len,depth,hue){if(depth===0||len<2)return;const v=fqF[Math.floor(depth/7*80)]/255;const nx=px+Math.cos(ang)*len,ny=py+Math.sin(ang)*len;x.strokeStyle=hsl(hue,80,16+v*55);x.lineWidth=depth*.42;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();const sp=.36+v*.42;br(nx,ny,ang-sp,len*.64,depth-1,(hue+18)%360);br(nx,ny,ang+sp,len*.64,depth-1,(hue+36)%360);}br(W/2,H,-Math.PI/2,H*.22*(.8+bass*.4),7,(t*16)%360);},
 
-  interference(id){const g=gc(id);if(!g)return;const{x,W,H}=g;const t=gS(id,'t',0);sS(id,'t',t+.032);const mid=avg(fqF,30,80)/255,hi=avg(fqF,150,300)/255;const img=x.createImageData(W,H);const d=img.data;for(let y=0;y<H;y+=2)for(let px=0;px<W;px+=2){const d1=Math.hypot(px-W*.3,y-H/2),d2=Math.hypot(px-W*.7,y-H/2);const w1=Math.sin(d1*(.07+mid*.1)-t)*.5+.5,w2=Math.sin(d2*(.08+hi*.09)+t*.7)*.5+.5;const cv=(w1+w2)/2;const r=Math.round(cv*mid*255),gg=Math.round(cv*(1-mid)*100+hi*cv*155),b=Math.round((1-cv)*200+50);const idx=(y*W+px)*4;d[idx]=r;d[idx+1]=gg;d[idx+2]=b;d[idx+3]=220;if(px+1<W){d[idx+4]=r;d[idx+5]=gg;d[idx+6]=b;d[idx+7]=220;}if(y+1<H){const j=((y+1)*W+px)*4;d[j]=r;d[j+1]=gg;d[j+2]=b;d[j+3]=220;}}x.putImageData(img,0,0);},
+  interference(id){const g=gc(id);if(!g)return;const{x,W,H}=g;const t=gS(id,'t',0);sS(id,'t',t+.032);const mid=avg(fqF,30,80)/255,hi=avg(fqF,150,300)/255;const buf=sbuf(id+'_img',W,H);const bx=buf.getContext('2d');if(!buf._img||buf._img.width!==W||buf._img.height!==H)buf._img=bx.createImageData(W,H);const img=buf._img;const d=img.data;for(let y=0;y<H;y+=2)for(let px=0;px<W;px+=2){const d1=Math.hypot(px-W*.3,y-H/2),d2=Math.hypot(px-W*.7,y-H/2);const w1=Math.sin(d1*(.07+mid*.1)-t)*.5+.5,w2=Math.sin(d2*(.08+hi*.09)+t*.7)*.5+.5;const cv=(w1+w2)/2;const r=Math.round(cv*mid*255),gg=Math.round(cv*(1-mid)*100+hi*cv*155),b=Math.round((1-cv)*200+50);const idx=(y*W+px)*4;d[idx]=r;d[idx+1]=gg;d[idx+2]=b;d[idx+3]=220;if(px+1<W){d[idx+4]=r;d[idx+5]=gg;d[idx+6]=b;d[idx+7]=220;}if(y+1<H){const j=((y+1)*W+px)*4;d[j]=r;d[j+1]=gg;d[j+2]=b;d[j+3]=220;}}bx.putImageData(img,0,0);x.drawImage(buf,0,0,W,H);},
 
   fluid(id){const g=gc(id);if(!g)return;const{x,W,H}=g;x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,0,W,H);const t=gS(id,'t',0);sS(id,'t',t+.02);for(let l=0;l<9;l++){const v=avg(fqF,l*10,l*10+10)/255;x.strokeStyle=hsla(185+l*12,70,26+v*40,.62);x.lineWidth=1.8;x.beginPath();for(let px=0;px<=W;px+=4){const tt=px/W,py=H*(.12+l*.086)+Math.sin(tt*7+t+l)*v*28+Math.sin(tt*4-t*.6+l*.6)*v*18;px===0?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();}},
 
-  plasma(id){const g=gc(id);if(!g)return;const{x,W,H}=g;const t=gS(id,'t',0);sS(id,'t',t+.028);const mid=avg(fqF,30,80)/255,bass=avg(fqF,0,8)/255;const img=x.createImageData(W,H);const d=img.data;for(let y=0;y<H;y+=2)for(let px=0;px<W;px+=2){const nx=px/W,ny=y/H,fv=fqF[Math.floor(nx*fqF.length*.4)]/255;const v=Math.sin(nx*8+t)*.3+Math.sin(ny*6-t*.7)*.3+Math.sin((nx+ny)*5+t*1.2)*.2*fv+Math.cos(Math.sqrt((nx-.5)**2+(ny-.5)**2)*12-t)*.2*bass;const n=(v+1)/2;const r=Math.round(n*200*mid+55),gg=Math.round(Math.sin(n*Math.PI)*180*bass+20),b=Math.round((1-n)*220+35);const idx=(y*W+px)*4;d[idx]=r;d[idx+1]=gg;d[idx+2]=b;d[idx+3]=210;if(px+1<W){d[idx+4]=r;d[idx+5]=gg;d[idx+6]=b;d[idx+7]=210;}if(y+1<H){const j=((y+1)*W+px)*4;d[j]=r;d[j+1]=gg;d[j+2]=b;d[j+3]=210;}}x.putImageData(img,0,0);},
+  plasma(id){const g=gc(id);if(!g)return;const{x,W,H}=g;const t=gS(id,'t',0);sS(id,'t',t+.028);const mid=avg(fqF,30,80)/255,bass=avg(fqF,0,8)/255;const buf=sbuf(id+'_img',W,H);const bx=buf.getContext('2d');if(!buf._img||buf._img.width!==W||buf._img.height!==H)buf._img=bx.createImageData(W,H);const img=buf._img;const d=img.data;for(let y=0;y<H;y+=2)for(let px=0;px<W;px+=2){const nx=px/W,ny=y/H,fv=fqF[Math.floor(nx*fqF.length*.4)]/255;const v=Math.sin(nx*8+t)*.3+Math.sin(ny*6-t*.7)*.3+Math.sin((nx+ny)*5+t*1.2)*.2*fv+Math.cos(Math.sqrt((nx-.5)**2+(ny-.5)**2)*12-t)*.2*bass;const n=(v+1)/2;const r=Math.round(n*200*mid+55),gg=Math.round(Math.sin(n*Math.PI)*180*bass+20),b=Math.round((1-n)*220+35);const idx=(y*W+px)*4;d[idx]=r;d[idx+1]=gg;d[idx+2]=b;d[idx+3]=210;if(px+1<W){d[idx+4]=r;d[idx+5]=gg;d[idx+6]=b;d[idx+7]=210;}if(y+1<H){const j=((y+1)*W+px)*4;d[j]=r;d[j+1]=gg;d[j+2]=b;d[j+3]=210;}}bx.putImageData(img,0,0);x.drawImage(buf,0,0,W,H);},
 
   blocks(id){const g=gc(id);if(!g)return;const{x,W,H}=g;x.fillStyle='rgba(0,0,0,.3)';x.fillRect(0,0,W,H);const cols=32,rows=16,cw=W/cols,ch=H/rows;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const fi=Math.floor((c/cols*.8+r/rows*.2)*100),v=fqF[fi]/255;if(v>.1){const hue=c/cols*300+r*10;x.fillStyle=hsl(hue,80,18+v*44);x.fillRect(c*cw+1,r*ch+1,cw-2,ch-2);}}},
 
@@ -754,15 +764,16 @@
   //  MAIN LOOP
   // ════════════════════════════════════════════════════════════
   function mainLoop() {
-    frameId = requestAnimationFrame(mainLoop);
-    if (!isRunning || !currentVizFn) return;
+    frameId = null;
+    if (!isRunning || !currentVizFn || document.visibilityState === 'hidden') return;
 
-    if (anlFull) {
+    if (anlFull && connectedSource === (window._fNodesOutput || window._appAnalyser)) {
       // Own high-resolution analyser connected to filter chain
       anlFull.getByteFrequencyData(fqF);
       anlFull.getByteTimeDomainData(tmF);
       fqL.set(fqF); fqR.set(fqF);
     } else if (window._appAnalyser && window._appAnalyserData) {
+      if (connectedSource !== (window._fNodesOutput || window._appAnalyser)) tryConnect();
       // Fallback: use the app's existing analyser (2048 bins → direct copy)
       window._appAnalyser.getByteFrequencyData(window._appAnalyserData);
       window._appAnalyser.getByteTimeDomainData(tmF);
@@ -776,15 +787,39 @@
       updateIdleData();
     }
 
+    // If audio is paused or bypassed (e.g. Android direct mode), keep idle animation instead of flat zeros
+    let hasSignal = false;
+    for (let i = 0; i < 64; i++) { if (fqF[i] > 0) { hasSignal = true; break; } }
+    if (hasSignal) { zeroFrames = 0; }
+    else if (++zeroFrames > 20) { updateIdleData(); }
+
     detectBeat(avg(fqF, 0, 10) / 255);
     try { if (DR[currentVizFn]) DR[currentVizFn](CV_CANVAS); } catch(e) {}
+    if (isRunning && currentVizFn && document.visibilityState !== 'hidden') {
+      frameId = requestAnimationFrame(mainLoop);
+    }
   }
 
   // ════════════════════════════════════════════════════════════
   //  AUDIO CONNECTION — taps into main app's filter output
   // ════════════════════════════════════════════════════════════
+  function ensureBuffers(binCount) {
+    if (fqF.length !== binCount) {
+      fqF = new Uint8Array(binCount);
+      tmF = new Uint8Array(binCount);
+      fqL = new Uint8Array(binCount);
+      fqR = new Uint8Array(binCount);
+    }
+  }
+
   function tryConnect() {
-    if (anlFull) return;
+    const target = window._fNodesOutput || window._appAnalyser;
+    if (anlFull && connectedSource === target) return;
+    if (anlFull) {
+      try { if (connectedSource) connectedSource.disconnect(anlFull); } catch(e) {}
+      anlFull = null;
+      connectedSource = null;
+    }
 
     // Primary: filter chain output (set by _buildFilters in app.js)
     const fno = window._fNodesOutput;
@@ -797,14 +832,12 @@
           anlFull.smoothingTimeConstant = 0.7;
           anlFull.minDecibels = -90;
           anlFull.maxDecibels = -10;
-          fqF = new Uint8Array(anlFull.frequencyBinCount);
-          tmF = new Uint8Array(anlFull.frequencyBinCount);
-          fqL = new Uint8Array(anlFull.frequencyBinCount);
-          fqR = new Uint8Array(anlFull.frequencyBinCount);
+          ensureBuffers(anlFull.frequencyBinCount);
           fno.connect(anlFull);
+          connectedSource = fno;
           if (connectTimer) { clearInterval(connectTimer); connectTimer = null; }
           return;
-        } catch(e) { anlFull = null; }
+        } catch(e) { anlFull = null; connectedSource = null; }
       }
     }
 
@@ -818,13 +851,11 @@
           anlFull.smoothingTimeConstant = 0.7;
           anlFull.minDecibels = -90;
           anlFull.maxDecibels = -10;
-          fqF = new Uint8Array(anlFull.frequencyBinCount);
-          tmF = new Uint8Array(anlFull.frequencyBinCount);
-          fqL = new Uint8Array(anlFull.frequencyBinCount);
-          fqR = new Uint8Array(anlFull.frequencyBinCount);
+          ensureBuffers(anlFull.frequencyBinCount);
           window._appAnalyser.connect(anlFull);
+          connectedSource = window._appAnalyser;
           if (connectTimer) { clearInterval(connectTimer); connectTimer = null; }
-        } catch(e) { anlFull = null; }
+        } catch(e) { anlFull = null; connectedSource = null; }
       }
     }
   }
@@ -846,26 +877,17 @@
     if (el) el.style.display = visible ? 'block' : 'none';
   }
 
-  function navigate(dir) {
-    const cur = VIZ_LIST.indexOf(currentVizFn);
-    const nxt = VIZ_LIST[(cur + dir + VIZ_LIST.length) % VIZ_LIST.length];
-    const mode = 'cv-' + nxt;
-    // Dispatch change on settings select → app.js updates S, saves, calls applyTheme → startVisualizer → setViz
-    const sel = document.getElementById('visualMode');
-    if (sel) {
-      sel.value = mode;
-      sel.dispatchEvent(new Event('change'));
-    } else {
-      // Fallback if settings panel not in DOM yet
-      window.CustomViz.setViz(nxt);
-    }
-  }
-
-  function initArrows() {
-    const prev = document.getElementById('cvPrev');
-    const next = document.getElementById('cvNext');
-    if (prev) prev.addEventListener('click', () => navigate(-1));
-    if (next) next.addEventListener('click', () => navigate(+1));
+  function scheduleReconnectFallback() {
+    if (connectTimer || anlFull || !isRunning) return;
+    let attempts = 0;
+    connectTimer = setInterval(() => {
+      attempts++;
+      tryConnect();
+      if (anlFull || !isRunning || attempts >= 10) {
+        clearInterval(connectTimer);
+        connectTimer = null;
+      }
+    }, 500);
   }
 
   // ════════════════════════════════════════════════════════════
@@ -878,37 +900,46 @@
       setStageMode(true);
       showCvWrap(true);
       if (!isRunning) this.start();
+      else if (!frameId && document.visibilityState !== 'hidden') mainLoop();
     },
     start() {
       isRunning = true;
       if (!anlFull) tryConnect();
-      if (!connectTimer && !anlFull) {
-        connectTimer = setInterval(tryConnect, 500);
-      }
-      if (!frameId) mainLoop();
+      if (!anlFull) scheduleReconnectFallback();
+      if (!frameId && currentVizFn && document.visibilityState !== 'hidden') mainLoop();
     },
     stop() {
       isRunning = false;
       currentVizFn = null;
+      if (frameId) { cancelAnimationFrame(frameId); frameId = null; }
+      if (connectTimer) { clearInterval(connectTimer); connectTimer = null; }
       setStageMode(false);
       showCvWrap(false);
       const c = document.getElementById(CV_CANVAS);
-      if (c) { const ctx2 = c.getContext('2d'); if (ctx2) ctx2.clearRect(0, 0, c.width, c.height); }
+      if (c) { const ctx2 = c._cvCtx || c.getContext('2d'); if (ctx2) ctx2.clearRect(0, 0, c.width, c.height); }
     },
     isCustomViz(mode) {
       return typeof mode === 'string' && mode.startsWith('cv-');
+    },
+    reconnect() {
+      tryConnect();
     },
     getVizList() {
       return VIZ_LIST.slice();
     }
   };
 
-  // Boot
-  connectTimer = setInterval(tryConnect, 500);
+  // Boot (event-driven audio connect via CustomViz.reconnect; no idle polling timer)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (frameId) { cancelAnimationFrame(frameId); frameId = null; }
+    } else if (isRunning && currentVizFn && !frameId) {
+      mainLoop();
+    }
+  });
   refreshBgColor();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
-      initArrows();
       refreshBgColor();
       // Re-read color whenever theme/mode changes
       const colorSel = document.getElementById('colorTheme');
@@ -917,7 +948,6 @@
       if (glassMode) glassMode.addEventListener('change', refreshBgColor);
     });
   } else {
-    initArrows();
     const colorSel = document.getElementById('colorTheme');
     const glassMode = document.getElementById('glassThemeMode');
     if (colorSel) colorSel.addEventListener('change', refreshBgColor);

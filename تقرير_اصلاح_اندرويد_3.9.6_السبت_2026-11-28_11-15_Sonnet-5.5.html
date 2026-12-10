@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقرير إصلاح سكينة أندرويد 3.9.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#b8901f;--ink:#1d2433;--muted:#5b6475;--bg:#f8f6f0;--card:#fff;--ok:#1d7a46;--warn:#b25d00;--line:#e7dfc8}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Almarai','Cairo',Tahoma,sans-serif;line-height:1.85;font-size:16px}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 60px}
+  header{border-bottom:3px solid var(--gold);padding-bottom:14px;margin-bottom:24px}
+  h1{font-size:28px;margin:0;color:var(--gold);font-weight:800}
+  .meta{color:var(--muted);font-size:14px;margin-top:6px}
+  h2{font-size:20px;margin:30px 0 10px;border-inline-start:5px solid var(--gold);padding-inline-start:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:start;vertical-align:top}
+  th{background:#f1ead3}
+  .ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+  code{font-family:Consolas,monospace;background:#f1ead3;padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:embed;font-size:14px}
+  ol li,ul li{margin:4px 0}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+  .flow span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .flow b{color:var(--gold)}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>تقرير إصلاح «سكينة» لأندرويد — الإصدار 3.9.6</h1>
+  <div class="meta">السبت 28 نوفمبر 2026 — 11:15 صباحاً (الرياض) — أعدّه: Claude Sonnet 5.5 — للمهندس خلدون المقداد</div>
+</header>
+
+<h2>الخلاصة</h2>
+<div class="card">
+  <p>في الإصدار 3.9.5 كانت كل التلاوات تمر عبر <b>وكيل صوت داخلي واحد مكتوب بلغة Java</b> داخل التطبيق. إذا تعطّل هذا الوكيل على هاتف معيّن (شهادة أمان غير معروفة على هاتف قديم، أو رفض خادم التلاوات لطلبات Java، أو انقطاع) يتوقف <b>كل</b> القرّاء، ولا يظهر أي سبب لأن الأخطاء كانت صامتة.</p>
+  <p>في 3.9.6 أصبح للصوت طريقان، ويتحول التطبيق تلقائياً للطريق الثاني إذا فشل الأول، ويعرض السبب بالعربية. كما أُصلح البحث، وأُضيفت <b>«مكتبة التلاوات 📥»</b> لتنزيل سور أي قارئ.</p>
+</div>
+
+<h2>كيف يعمل الصوت الآن</h2>
+<div class="card flow">
+  <span>اختيار قارئ</span><b>←</b>
+  <span>هل السورة محفوظة؟ ← تُشغَّل من الهاتف</span><b>←</b>
+  <span>الوكيل الداخلي (مع محلل الترددات)</span><b>←</b>
+  <span>فشل؟ فحص السبب</span><b>←</b>
+  <span>السورة غير موجودة ← رسالة وتخطٍّ للتالية</span>
+  <span>عطل في الوكيل ← تشغيل مباشر تلقائياً + رسالة</span>
+</div>
+
+<h2>المشاكل والحلول</h2>
+<table>
+  <tr><th>المشكلة</th><th>السبب</th><th>الحل في 3.9.6</th></tr>
+  <tr><td>القارئ يرفض التشغيل دون سبب</td><td>نقطة فشل واحدة (الوكيل الداخلي) وأخطاء صامتة</td><td>تحويل تلقائي للتشغيل المباشر، فحص ذاتي عند فتح التطبيق، رسائل سبب واضحة، جذر شهادات Let's Encrypt للهواتف القديمة، محاولة ثانية بهوية مختلفة عند رفض الخادم</td></tr>
+  <tr><td>البحث عن القارئ لا يعمل</td><td>إعادة رسم القائمة تُفقد لوحة المفاتيح العربية تركيزها، والبحث حرفي (همزة/ياء/تاء مربوطة)</td><td>بحث متأخر 120 مللي ثانية يحترم الكتابة العربية، ويتجاهل الهمزات والتشكيل، ويقبل الكلمات بأي ترتيب</td></tr>
+  <tr><td>لا مكان لتنزيل قارئ معيّن</td><td>زر «تنزيل» يحفظ المصحف كاملاً فقط دون تفاصيل أو إدارة</td><td>مكتبة التلاوات: بحث، تنزيل الكل أو المحدد، حالة كل سورة وسبب الفشل، إعادة المحاولة، التشغيل دون إنترنت، الحذف، المساحة</td></tr>
+</table>
+
+<h2>نتائج الاختبار (محاكاة هاتف Pixel 7)</h2>
+<table>
+  <tr><th>السيناريو</th><th>النتيجة</th></tr>
+  <tr><td>تشغيل قارئ عبر الوكيل الداخلي</td><td class="ok">نجح</td></tr>
+  <tr><td>الوكيل معطّل منذ فتح التطبيق (محاكاة خطأ SSL)</td><td class="ok">تحوّل للتشغيل المباشر وظهرت رسالة السبب، والتلاوة تعمل</td></tr>
+  <tr><td>الوكيل يتعطل لحظة الضغط على قارئ</td><td class="ok">فشل أول ثم تعافٍ تلقائي خلال ثوانٍ</td></tr>
+  <tr><td>إذاعة مباشرة (ياسر الدوسري) مع وكيل معطّل</td><td class="ok">تعمل مباشرة</td></tr>
+  <tr><td>سورة غير موجودة عند القارئ</td><td class="ok">رسالة «السورة غير متوفرة لهذا القارئ» والانتقال للسورة التالية، دون تشغيل قارئ آخر</td></tr>
+  <tr><td>البحث: «احمد العجمى»، «العجمي أحمد»، «عفاسى»، «ماهر»</td><td class="ok">كلها وجدت القارئ الصحيح</td></tr>
+  <tr><td>المكتبة: تنزيل 3 سور (واحدة مفقودة عمداً)</td><td class="ok">✅ ✅ ⚠️ مع السبب وزر «إعادة المحاولة»</td></tr>
+  <tr><td>تشغيل سورة محفوظة / حذف المحفوظ / فحص التشغيل</td><td class="ok">نجحت كلها</td></tr>
+  <tr><td>ترجمة كود Java</td><td class="ok">ناجحة (javac)</td></tr>
+  <tr><td>بناء APK والتجربة على هاتف حقيقي</td><td class="warn">لم تتم: تحتاج حاسوباً فيه Android SDK</td></tr>
+</table>
+
+<h2>المطلوب منك</h2>
+<div class="card">
+<ol>
+  <li>على الحاسوب الذي فيه Android SDK و JDK 21: افتح المجلد <code>android-app</code> وشغّل <code>بناء_اندرويد.bat</code>.</li>
+  <li>الناتج: <code>نسخة_اندرويد\Sakina-3.9.6.apk</code> — ثبّته فوق النسخة الحالية.</li>
+  <li>جرّب قارئين، والبحث، ثم 📥 ← اختر قارئاً ← حدّد 3 سور ← «تنزيل المحدد»، ثم أطفئ الإنترنت وشغّلها.</li>
+  <li>إذا ظهرت رسالة «تم التحويل إلى التشغيل المباشر» فالتلاوة ستعمل، لكن صوّر شاشة 📥 ← «فحص التشغيل» وأرسلها لأعالج الوكيل الداخلي نهائياً فيعود محلل الترددات.</li>
+</ol>
+</div>
+
+<h2>الملفات المعدّلة</h2>
+<table>
+  <tr><th>الملف</th><th>التغيير</th></tr>
+  <tr><td><code>app.js</code></td><td>البحث، أسباب فشل التنزيل، واجهة للمكتبة</td></tr>
+  <tr><td><code>android-app/shim/android-shim.js</code></td><td>طبقة صوت بطريقين مع تشخيص ورسائل</td></tr>
+  <tr><td><code>android-app/shim/android-library.js</code></td><td>جديد: مكتبة التلاوات</td></tr>
+  <tr><td><code>android-app/native/…</code></td><td>الوكيل الداخلي الجديد وإعداد أمان الشبكة وشهادة الجذر (تُنسخ تلقائياً عند البناء)</td></tr>
+  <tr><td><code>android-app/scripts/prepare-www.cjs</code></td><td>حقن المكتبة ونسخ الملفات الأصلية ورقم الإصدار</td></tr>
+  <tr><td><code>AndroidManifest.xml</code>، <code>build.gradle</code>، <code>package.json</code>، <code>CHANGELOG.md</code></td><td>الإعداد والإصدار 3.9.6 وسجل التغييرات</td></tr>
+</table>
+<p class="meta">ملف المتابعة لأي نموذج آخر: <code>ملف_التقدم_اندرويد_3.9.6.md</code></p>
+</div></body>
+</html>

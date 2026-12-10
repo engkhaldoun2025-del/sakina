@@ -13,11 +13,25 @@
 const http = require("http");
 const https = require("https");
 const fs = require("fs");
+const net = require("net");
 const path = require("path");
 const zlib = require("zlib");
 const crypto = require("crypto");
-const { exec, spawn } = require("child_process");
+const { spawn } = require("child_process");
 const os = require("os");
+
+function readInstanceToken() {
+  for (let i = 2; i < process.argv.length; i += 1) {
+    const arg = process.argv[i];
+    if (arg.startsWith("--health-token=")) return arg.slice("--health-token=".length);
+    if (arg === "--health-token" && process.argv[i + 1]) return process.argv[i + 1];
+  }
+  return process.env.SAKINA_INSTANCE_TOKEN || "";
+}
+
+const INSTANCE_TOKEN = readInstanceToken();
+const PORT_CONFLICT_EXIT_CODE = 42;
+const CACHE_JOB_ERROR_TTL_MS = 5 * 60 * 1000;
 
 const BASE = __dirname;
 // عند تشغيل نسخة سطح المكتب تُحفظ السور والتنزيلات في بيانات المستخدم،
@@ -26,6 +40,11 @@ const DATA_ROOT = process.env.ATHANY_DATA_DIR ? path.resolve(process.env.ATHANY_
 const DIR = path.join(DATA_ROOT, "downloads");
 const QURAN_DIR = path.join(DATA_ROOT, "quran");
 const PORT = parseInt(process.env.ATHANY_PORT, 10) || 8766;
+const ALLOWED_ORIGINS = new Set([
+  `http://127.0.0.1:${PORT}`,
+  `http://localhost:${PORT}`,
+  `http://[::1]:${PORT}`,
+]);
 const PROXY_TIMEOUT_MS = 15000;
 const CATALOG_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 let recitersCache = { ar: { expiresAt: 0, data: null }, en: { expiresAt: 0, data: null } };
@@ -71,34 +90,120 @@ const MIME = {
   ".ogg": "audio/ogg",
   ".wav": "audio/wav",
   ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".flac": "audio/flac",
+  ".opus": "audio/opus",
+  ".wasm": "application/wasm",
+  ".avif": "image/avif",
+  ".map": "application/json; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 };
-const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".txt"]);
-// ملفات لا يجب تقديمها أبداً عبر HTTP
+const COMPRESSIBLE = new Set([".html", ".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".txt", ".map"]);
+// ملفات ومجلدات لا يجب تقديمها أبداً عبر HTTP
 const BLOCKED_FILES = new Set([
   "server.js",
   "desktop-main.cjs",
+  "preload.cjs",
   "start.bat",
   "launch.vbs",
   "package.json",
   "package-lock.json",
   "sakina_cert.pfx",
   "sakina_public.cer",
+  "license",
 ]);
+const BLOCKED_DIRS = new Set([
+  "backups",
+  "build",
+  "release",
+  "node_modules",
+  "android-app",
+  "downloads",
+  "docs",
+  "sakina-tafaseer",
+  "نسخة_ويندوز",
+  "نسخة_اندرويد",
+  "ملفات_تطوير_مؤجلة",
+  "دليل_واجهة_سكينة",
+]);
+const BLOCKED_EXTS = new Set([".bat", ".vbs", ".pfx", ".cer", ".md", ".bak", ".log", ".cjs", ".yml", ".yaml"]);
+
+function isBlockedRelativePath(relPath) {
+  const clean = String(relPath || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  if (!clean) return false;
+  const parts = clean.split("/").filter(Boolean);
+  if (!parts.length) return false;
+  for (const part of parts) {
+    if (part.startsWith(".")) return true;
+  }
+  if (BLOCKED_DIRS.has(parts[0].toLowerCase())) return true;
+  const base = parts[parts.length - 1].toLowerCase();
+  if (BLOCKED_FILES.has(base)) return true;
+  if (BLOCKED_EXTS.has(path.extname(base))) return true;
+  if (/^تقرير_.*\.html$/i.test(base)) return true;
+  return false;
+}
 
 // ---------------------------------------------------------------------
 // URL safety helper – prevent SSRF into private or localhost addresses
 // ---------------------------------------------------------------------
+function isPrivateIPv4Octets(a, b, c, d) {
+  if ([a, b, c, d].some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true;
+  if (a >= 224) return true;
+  return false;
+}
+
+function isPrivateIPv6(rawHost) {
+  const host = rawHost.replace(/^\[|\]$/g, "").split("%")[0].toLowerCase();
+  if (!host || host === "::" || host === "::1") return true;
+  if (/^(0+:){7}0*[01]$/.test(host)) return true;
+  if (/^f[cd][0-9a-f]{2}:/.test(host) || /^f[cd][0-9a-f]{2}$/.test(host)) return true;
+  if (/^fe[89ab][0-9a-f]:/.test(host)) return true;
+  const dottedMapped = /^::ffff:(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (dottedMapped) {
+    return isPrivateIPv4Octets(
+      Number(dottedMapped[1]), Number(dottedMapped[2]),
+      Number(dottedMapped[3]), Number(dottedMapped[4])
+    );
+  }
+  const hexMapped = /^(?:::ffff:|(?:0+:){5}ffff:)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(host);
+  if (hexMapped) {
+    const hi = parseInt(hexMapped[1], 16);
+    const lo = parseInt(hexMapped[2], 16);
+    return isPrivateIPv4Octets((hi >> 8) & 0xff, hi & 0xff, (lo >> 8) & 0xff, lo & 0xff);
+  }
+  if (host.startsWith("::ffff:")) return true;
+  return false;
+}
+
 function isSafeUrl(urlStr) {
   try {
     const parsed = new URL(urlStr);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-    const host = parsed.hostname;
-    if (!host) return false;
-    if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]") return false;
-    if (host === "0:0:0:0:0:0:0:1" || host === "[0:0:0:0:0:0:0:1]") return false;
-    if (host.startsWith("::ffff:127.") || host === "[::ffff:127.0.0.1]") return false;
-    if (/^10\./.test(host) || /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host) || /^0\./.test(host)) return false;
+    const rawHost = parsed.hostname.toLowerCase();
+    if (!rawHost) return false;
+    if (
+      rawHost === "localhost" ||
+      rawHost.endsWith(".localhost") ||
+      rawHost.endsWith(".local") ||
+      rawHost.endsWith(".internal")
+    ) return false;
+    const unbracketed = rawHost.replace(/^\[|\]$/g, "");
+    const ipVer = net.isIP(unbracketed);
+    if (ipVer === 4) {
+      const octets = unbracketed.split(".").map(Number);
+      return !isPrivateIPv4Octets(octets[0], octets[1], octets[2], octets[3]);
+    }
+    if (ipVer === 6) {
+      return !isPrivateIPv6(unbracketed);
+    }
+    if (/^(0x[0-9a-f]+|\d+|0[0-7]+)$/i.test(unbracketed)) return false;
     return true;
   } catch (_) {
     return false;
@@ -124,7 +229,8 @@ function safeDecode(str) {
 }
 
 function sendJson(res, code, obj) {
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*" });
+  if (res.headersSent) return;
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(obj));
 }
 
@@ -253,10 +359,20 @@ function getTafseerSura(book, sura) {
 }
 
 function tafseerStatus(book) {
-  let saved = 0;
-  for (let s = 1; s <= 114; s += 1) if (tafseerLocalFile(book, s)) saved += 1;
+  const found = new Set();
+  for (const dir of [TAFSEER_BUNDLED_DIR, TAFSEER_CACHE_DIR, TAFSEER_SIDELOAD_DIR]) {
+    try {
+      const entries = fs.readdirSync(path.join(dir, book));
+      for (const entry of entries) {
+        const m = /^(\d{1,3})\.json$/.exec(entry);
+        if (!m) continue;
+        const s = parseInt(m[1], 10);
+        if (s >= 1 && s <= 114) found.add(s);
+      }
+    } catch (_) {}
+  }
   const bulk = tafseerBulk.get(book) || { running: false, failed: 0 };
-  return { book, bundled: isTafseerBundled(book), saved, total: 114, running: bulk.running, failed: bulk.failed };
+  return { book, bundled: isTafseerBundled(book), saved: found.size, total: 114, running: bulk.running, failed: bulk.failed };
 }
 
 function downloadWholeTafseer(book) {
@@ -296,8 +412,7 @@ function isCrossReciterRedirect(fromUrl, toUrl) {
   const a = getMp3QuranSlug(fromUrl);
   const b = getMp3QuranSlug(toUrl);
   if (!a || !b) return false;
-  if (a.type === "cdn" && b.type === "cdn" && a.slug !== b.slug) return true;
-  return false;
+  return a.slug !== b.slug;
 }
 
 // تخزين صوت من مصدر موثوق داخل الخادم فقط؛ لا يُرسل محتوى الملف إلى المتصفح.
@@ -310,7 +425,7 @@ function cacheRemoteAudio(target, outputPath, depth = 0) {
     const tempPath = outputPath + ".part";
     fs.unlink(tempPath, () => {});
     const request = mod.get(target, {
-      headers: { "User-Agent": "Sakina/3.9.5 (+local Quran cache)" },
+      headers: { "User-Agent": "Sakina/3.9.7 (+local Quran cache)" },
     }, (upstream) => {
       if (upstream.statusCode >= 300 && upstream.statusCode < 400 && upstream.headers.location) {
         let location = upstream.headers.location;
@@ -370,17 +485,16 @@ function normalizeRadiosPayload(data) {
 // Proxy with redirects + timeout
 // ---------------------------------------------------------------------
 function proxyUrl(target, res, followRedirects, depth = 0, rangeHeader = "") {
-  if (depth > 5) { res.writeHead(508); res.end("Too many redirects"); return; }
-  const mod = target.startsWith("https") ? https : http;
+  if (depth > 5) { if (!res.headersSent) res.writeHead(508); res.end("Too many redirects"); return; }
+  let parsedTarget;
+  try { parsedTarget = new URL(target); } catch (_) { if (!res.headersSent) res.writeHead(400); res.end("Invalid URL"); return; }
+  const mod = parsedTarget.protocol === "https:" ? https : http;
   let referer = "";
-  try {
-    const parsedTarget = new URL(target);
-    if (parsedTarget.hostname.endsWith("mp3quran.net")) {
-      referer = "https://www.mp3quran.net/";
-    } else if (parsedTarget.hostname.endsWith("archive.org")) {
-      referer = "https://archive.org/";
-    }
-  } catch (_) {}
+  if (parsedTarget.hostname.endsWith("mp3quran.net")) {
+    referer = "https://www.mp3quran.net/";
+  } else if (parsedTarget.hostname.endsWith("archive.org")) {
+    referer = "https://archive.org/";
+  }
   const reqHeaders = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Accept": "audio/mpeg, audio/ogg, audio/*, */*",
@@ -389,30 +503,34 @@ function proxyUrl(target, res, followRedirects, depth = 0, rangeHeader = "") {
   if (referer) reqHeaders["Referer"] = referer;
   if (rangeHeader) reqHeaders["Range"] = rangeHeader;
   const opts = { headers: reqHeaders };
+  let redirected = false;
   const upstream = mod.get(target, opts, (proxyRes) => {
     if (followRedirects && proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
       let loc = proxyRes.headers.location;
-      if (loc.startsWith("/")) loc = new URL(target).origin + loc;
+      if (loc.startsWith("/")) loc = parsedTarget.origin + loc;
       proxyRes.resume();
-      if (!isSafeUrl(loc)) { res.writeHead(400); res.end("Unsafe redirect"); return; }
+      if (!isSafeUrl(loc)) { if (!res.headersSent) res.writeHead(400); res.end("Unsafe redirect"); return; }
       if (isCrossReciterRedirect(target, loc)) {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        if (!res.headersSent) res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("Surah not available for this reciter");
         return;
       }
+      redirected = true;
       proxyUrl(loc, res, true, depth + 1, rangeHeader);
       return;
     }
     const headers = {
       "Content-Type": proxyRes.headers["content-type"] || "audio/mpeg",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "*",
     };
     if (proxyRes.headers["content-length"]) headers["Content-Length"] = proxyRes.headers["content-length"];
     if (proxyRes.headers["content-range"]) headers["Content-Range"] = proxyRes.headers["content-range"];
     if (proxyRes.headers["content-disposition"]) headers["Content-Disposition"] = proxyRes.headers["content-disposition"];
     if (proxyRes.headers["accept-ranges"]) headers["Accept-Ranges"] = proxyRes.headers["accept-ranges"];
-    res.writeHead(proxyRes.statusCode, headers);
+    if (!res.headersSent) res.writeHead(proxyRes.statusCode, headers);
+    proxyRes.on("error", () => {
+      if (!res.headersSent) { res.writeHead(502); res.end("Proxy stream error"); }
+      else if (!res.destroyed) { res.destroy(); }
+    });
     proxyRes.pipe(res);
   });
   upstream.setTimeout(PROXY_TIMEOUT_MS, () => {
@@ -422,8 +540,9 @@ function proxyUrl(target, res, followRedirects, depth = 0, rangeHeader = "") {
   upstream.on("error", () => {
     if (!res.headersSent) { res.writeHead(502); res.end("Proxy error"); }
   });
-  // إذا أغلق العميل الاتصال، أوقف الطلب الخارجي
-  res.on("close", () => upstream.destroy());
+  const onClientClose = () => { if (!redirected) upstream.destroy(); };
+  res.once("close", onClientClose);
+  upstream.on("close", () => res.removeListener("close", onClientClose));
 }
 
 // ---------------------------------------------------------------------
@@ -431,7 +550,10 @@ function proxyUrl(target, res, followRedirects, depth = 0, rangeHeader = "") {
 // ---------------------------------------------------------------------
 function fetchIcecastMetadata(target, res, depth = 0) {
   if (depth > 5) { sendJson(res, 508, { error: "Too many redirects" }); return; }
-  const mod = target.startsWith("https") ? https : http;
+  let parsedTarget;
+  try { parsedTarget = new URL(target); } catch (_) { sendJson(res, 400, { error: "Invalid URL" }); return; }
+  const mod = parsedTarget.protocol === "https:" ? https : http;
+  let redirected = false;
   const req = mod.get(target, { headers: {
     "Icy-MetaData": "1",
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120",
@@ -440,9 +562,10 @@ function fetchIcecastMetadata(target, res, depth = 0) {
   }}, (proxyRes) => {
     if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
       let loc = proxyRes.headers.location;
-      if (loc.startsWith("/")) loc = new URL(target).origin + loc;
+      if (loc.startsWith("/")) loc = parsedTarget.origin + loc;
       proxyRes.resume();
       if (!isSafeUrl(loc)) { sendJson(res, 400, { error: "Unsafe redirect" }); return; }
+      redirected = true;
       fetchIcecastMetadata(loc, res, depth + 1);
       return;
     }
@@ -455,7 +578,7 @@ function fetchIcecastMetadata(target, res, depth = 0) {
       bitrate: proxyRes.headers["icy-br"] || "",
     };
 
-    const icyMetaInt = parseInt(proxyRes.headers["icy-metaint"]);
+    const icyMetaInt = parseInt(proxyRes.headers["icy-metaint"], 10);
     if (!icyMetaInt || icyMetaInt <= 0) {
       sendJson(res, 200, metadata);
       proxyRes.destroy();
@@ -471,7 +594,7 @@ function fetchIcecastMetadata(target, res, depth = 0) {
       if (metaDataParsed) return;
       metaDataParsed = true;
       extractTitle(metadata, metaBuffer.slice(0, metaLength));
-      sendJson(res, 200, metadata);
+      if (!res.headersSent) sendJson(res, 200, metadata);
       proxyRes.destroy();
     };
 
@@ -498,11 +621,16 @@ function fetchIcecastMetadata(target, res, depth = 0) {
     proxyRes.on("error", finish);
   });
 
-  req.on("error", () => sendJson(res, 502, { error: "Failed to connect" }));
+  req.on("error", () => {
+    if (!res.headersSent) sendJson(res, 502, { error: "Failed to connect" });
+  });
   req.setTimeout(5000, () => {
     req.destroy();
     if (!res.headersSent) sendJson(res, 504, { error: "Timeout" });
   });
+  const onClientClose = () => { if (!redirected) req.destroy(); };
+  res.once("close", onClientClose);
+  req.on("close", () => res.removeListener("close", onClientClose));
 }
 
 function extractTitle(metadata, metaBuffer) {
@@ -517,6 +645,12 @@ function extractTitle(metadata, metaBuffer) {
 // Static file serving: streams + Range + gzip + ETag
 // ---------------------------------------------------------------------
 function serveFile(req, res, fullPath, cacheControl) {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405);
+    res.end("Method not allowed");
+    return;
+  }
+  const isHead = req.method === "HEAD";
   fs.stat(fullPath, (err, stat) => {
     if (err || !stat.isFile()) { res.writeHead(404); res.end("Not found"); return; }
     const ext = path.extname(fullPath).toLowerCase();
@@ -525,11 +659,11 @@ function serveFile(req, res, fullPath, cacheControl) {
 
     const baseHeaders = {
       "Content-Type": type,
-      "Access-Control-Allow-Origin": "*",
       "Cache-Control": cacheControl || "no-cache",
       "ETag": etag,
       "Last-Modified": stat.mtime.toUTCString(),
       "X-Content-Type-Options": "nosniff",
+      "Vary": "Accept-Encoding",
     };
 
     // 304 Not Modified
@@ -544,13 +678,22 @@ function serveFile(req, res, fullPath, cacheControl) {
 
     // Range requests (ضروري للتنقل داخل ملفات الصوت)
     if (range && isAudio) {
-      const m = /bytes=(\d*)-(\d*)/.exec(range);
-      if (m) {
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+      if (m && (m[1] !== "" || m[2] !== "")) {
         let start = m[1] === "" ? undefined : parseInt(m[1], 10);
         let end = m[2] === "" ? undefined : parseInt(m[2], 10);
-        if (start === undefined) { start = stat.size - (end || 0); end = stat.size - 1; }
-        else if (end === undefined || end >= stat.size) end = stat.size - 1;
-        if (isNaN(start) || start >= stat.size || start > end) {
+        if (start === undefined) {
+          if (!end || end <= 0 || stat.size === 0) {
+            res.writeHead(416, { "Content-Range": `bytes */${stat.size}` });
+            res.end();
+            return;
+          }
+          start = stat.size - end;
+          end = stat.size - 1;
+        } else if (end === undefined || end >= stat.size) {
+          end = stat.size - 1;
+        }
+        if (isNaN(start) || isNaN(end) || start < 0 || start >= stat.size || start > end) {
           res.writeHead(416, { "Content-Range": `bytes */${stat.size}` });
           res.end();
           return;
@@ -560,9 +703,21 @@ function serveFile(req, res, fullPath, cacheControl) {
           "Accept-Ranges": "bytes",
           "Content-Length": end - start + 1,
         }));
-        fs.createReadStream(fullPath, { start, end }).pipe(res);
+        if (isHead) { res.end(); return; }
+        const rs = fs.createReadStream(fullPath, { start, end });
+        const onStreamErr = () => {
+          rs.destroy();
+          if (!res.headersSent) { res.writeHead(500); res.end("Read error"); }
+          else if (!res.destroyed) { res.destroy(); }
+        };
+        rs.on("error", onStreamErr);
+        res.once("close", () => rs.destroy());
+        rs.pipe(res);
         return;
       }
+      res.writeHead(416, { "Content-Range": `bytes */${stat.size}` });
+      res.end();
+      return;
     }
 
     if (isAudio) baseHeaders["Accept-Ranges"] = "bytes";
@@ -570,23 +725,84 @@ function serveFile(req, res, fullPath, cacheControl) {
     // ضغط gzip للملفات النصية
     const acceptsGzip = /\bgzip\b/.test(req.headers["accept-encoding"] || "");
     if (acceptsGzip && COMPRESSIBLE.has(ext) && stat.size > 1024) {
-      res.writeHead(200, Object.assign({}, baseHeaders, { "Content-Encoding": "gzip", "Vary": "Accept-Encoding" }));
-      fs.createReadStream(fullPath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+      res.writeHead(200, Object.assign({}, baseHeaders, { "Content-Encoding": "gzip" }));
+      if (isHead) { res.end(); return; }
+      const rs = fs.createReadStream(fullPath);
+      const gz = zlib.createGzip({ level: 6 });
+      const onStreamErr = () => {
+        rs.destroy();
+        gz.destroy();
+        if (!res.headersSent) { res.writeHead(500); res.end("Read error"); }
+        else if (!res.destroyed) { res.destroy(); }
+      };
+      rs.on("error", onStreamErr);
+      gz.on("error", onStreamErr);
+      res.once("close", () => { rs.destroy(); gz.destroy(); });
+      rs.pipe(gz).pipe(res);
       return;
     }
 
     res.writeHead(200, Object.assign({}, baseHeaders, { "Content-Length": stat.size }));
-    fs.createReadStream(fullPath).pipe(res);
+    if (isHead) { res.end(); return; }
+    const rs = fs.createReadStream(fullPath);
+    rs.on("error", () => {
+      rs.destroy();
+      if (!res.headersSent) { res.writeHead(500); res.end("Read error"); }
+      else if (!res.destroyed) { res.destroy(); }
+    });
+    res.once("close", () => rs.destroy());
+    rs.pipe(res);
   });
+}
+
+function applyCorsHeaders(req, res) {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Range, X-Sakina-Token");
+    return true;
+  }
+  return !origin;
+}
+
+function isCrossSiteRequest(req) {
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return true;
+  const fetchSite = req.headers["sec-fetch-site"];
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site" && fetchSite !== "none") return true;
+  return false;
+}
+
+function findAyatExecutable() {
+  const candidates = [
+    path.join(BASE, "..", "Ayat-v1.4_standard", "Ayat-v1.4.exe"),
+    path.join(path.dirname(process.execPath), "Ayat-v1.4_standard", "Ayat-v1.4.exe"),
+    process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, "Programs", "Ayat-v1.4_standard", "Ayat-v1.4.exe") : "",
+    path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "Ayat-v1.4_standard", "Ayat-v1.4.exe"),
+    path.join(process.env.ProgramFiles || "C:\\Program Files", "Ayat-v1.4_standard", "Ayat-v1.4.exe"),
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    try { if (fs.existsSync(candidate)) return candidate; } catch (_) {}
+  }
+  return null;
+}
+
+function pruneOldCacheJobErrors() {
+  const now = Date.now();
+  for (const [k, v] of audioCacheJobs.entries()) {
+    if (v && v.status === "error" && now - v.updatedAt > CACHE_JOB_ERROR_TTL_MS) {
+      audioCacheJobs.delete(k);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------
 // HTTP server
 // ---------------------------------------------------------------------
 const server = http.createServer((req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "*");
+  const originAllowed = applyCorsHeaders(req, res);
   // ترويسات الأمان الحديثة (الإصدار 3.8)
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
@@ -602,12 +818,58 @@ const server = http.createServer((req, res) => {
     "connect-src 'self' http: https:; " +
     "worker-src 'self'; " +
     "manifest-src 'self'");
-  if (req.method === "OPTIONS") { res.writeHead(204); res.end(); return; }
+  if (req.method === "OPTIONS") {
+    if (!originAllowed) { res.writeHead(403); res.end("Forbidden"); return; }
+    res.writeHead(204); res.end(); return;
+  }
 
   let urlPath;
   try { urlPath = safeDecode(req.url.split("?")[0]); }
   catch (_) { res.writeHead(400); res.end("Bad request"); return; }
   const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?") + 1) : "";
+
+  if (urlPath === "/api/health") {
+    if (req.method !== "GET" && req.method !== "HEAD") { sendJson(res, 405, { error: "Method not allowed" }); return; }
+    const params = new URLSearchParams(query);
+    const provided = params.get("token") || "";
+    const payload = { ok: true, app: "sakina", port: PORT };
+    if (INSTANCE_TOKEN && provided === INSTANCE_TOKEN) payload.tokenMatch = true;
+    if (req.method === "HEAD") {
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end();
+      return;
+    }
+    sendJson(res, 200, payload);
+    return;
+  }
+
+  if (urlPath === "/api/shutdown") {
+    if (req.method !== "POST") { sendJson(res, 405, { error: "POST required" }); return; }
+    const remote = req.socket && req.socket.remoteAddress;
+    const isLoopback = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
+    const tokenHeader = req.headers["x-sakina-token"] || "";
+    if (!isLoopback || !INSTANCE_TOKEN || tokenHeader !== INSTANCE_TOKEN) {
+      sendJson(res, 403, { error: "Forbidden" });
+      return;
+    }
+    sendJson(res, 200, { ok: true });
+    shutdown();
+    return;
+  }
+
+  if (
+    isCrossSiteRequest(req) &&
+    (req.method === "POST" ||
+      urlPath === "/open-ayat" ||
+      urlPath === "/proxy" ||
+      urlPath === "/icecast-meta" ||
+      urlPath === "/cache-audio" ||
+      urlPath === "/download" ||
+      urlPath.startsWith("/api/"))
+  ) {
+    sendJson(res, 403, { error: "Cross-origin access denied" });
+    return;
+  }
 
   // التفاسير: ملف لكل سورة، من النسخة المضمّنة أو المحفوظة أو تُنزَّل عند الطلب
   const tafseerMatch = /^\/api\/tafseer\/([a-z-]+)\/(\d{1,3}|status|download)$/.exec(urlPath);
@@ -643,13 +905,19 @@ const server = http.createServer((req, res) => {
 
   // فتح تطبيق آيات
   if (urlPath === "/open-ayat") {
-    const ayatPath = path.join(BASE, "..", "Ayat-v1.4_standard", "Ayat-v1.4.exe");
-    if (fs.existsSync(ayatPath)) {
-      exec('""' + ayatPath + '""', (err) => {
-        if (err) console.error("Ayat launch error:", err.message);
-      });
-      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("جاري فتح تطبيق آيات...");
+    const ayatPath = findAyatExecutable();
+    if (ayatPath) {
+      try {
+        const child = spawn(ayatPath, [], { detached: true, stdio: "ignore", windowsHide: false });
+        child.on("error", (err) => console.error("Ayat launch error:", err.message));
+        child.unref();
+        res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("جاري فتح تطبيق آيات...");
+      } catch (err) {
+        console.error("Ayat launch error:", err.message);
+        res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("تعذر فتح تطبيق آيات.");
+      }
     } else {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("تطبيق آيات غير موجود. يرجى تثبيته أولاً.");
@@ -779,9 +1047,7 @@ const server = http.createServer((req, res) => {
 
   // الملفات الصوتية المحلية: /audio/adhan/FILE
   if (urlPath.startsWith("/audio/")) {
-    let relativePath;
-    try { relativePath = safeDecode(urlPath.slice("/audio/".length)); }
-    catch (_) { res.writeHead(400); res.end("Invalid path"); return; }
+    const relativePath = urlPath.slice("/audio/".length);
     const filePath = safeJoin(path.join(BASE, "audio"), relativePath);
     if (!filePath) { res.writeHead(403); res.end("Forbidden"); return; }
     serveFile(req, res, filePath, "public, max-age=31536000, immutable");
@@ -801,14 +1067,22 @@ const server = http.createServer((req, res) => {
       sendJson(res, 200, { status: "cached" });
       return;
     }
-    if (audioCacheJobs.has(quranPath)) {
+    pruneOldCacheJobErrors();
+    const existingJob = audioCacheJobs.get(quranPath);
+    if (existingJob && existingJob.status === "caching") {
       sendJson(res, 202, { status: "caching" });
       return;
     }
-    audioCacheJobs.set(quranPath, true);
+    audioCacheJobs.set(quranPath, { status: "caching", updatedAt: Date.now() });
     cacheRemoteAudio(u, quranPath)
-      .catch((error) => console.error("Background audio cache error:", error.message))
-      .finally(() => audioCacheJobs.delete(quranPath));
+      .then(() => {
+        audioCacheJobs.delete(quranPath);
+      })
+      .catch((error) => {
+        const message = (error && error.message) || "Download failed";
+        console.error("Background audio cache error:", message);
+        audioCacheJobs.set(quranPath, { status: "error", error: message, updatedAt: Date.now() });
+      });
     sendJson(res, 202, { status: "caching" });
     return;
   }
@@ -829,61 +1103,92 @@ const server = http.createServer((req, res) => {
       serveFile(req, res, existing, "public, max-age=31536000, immutable");
       return;
     }
-    const tmpPath = quranPath + ".part";
+    const tmpPath = `${quranPath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.part`;
+    let activeUpstream = null;
+    let activeFileStream = null;
+    let finished = false;
+    const cleanupTmp = () => {
+      if (activeFileStream) { try { activeFileStream.destroy(); } catch (_) {} activeFileStream = null; }
+      fs.unlink(tmpPath, () => {});
+    };
+    const onClientClose = () => {
+      if (activeUpstream) { try { activeUpstream.destroy(); } catch (_) {} }
+      if (!finished) cleanupTmp();
+    };
+    res.once("close", onClientClose);
+
     const doRequest = (url, depth = 0) => {
-      if (depth > 5) { res.writeHead(508); res.end("Too many redirects"); return; }
+      if (depth > 5) { res.removeListener("close", onClientClose); if (!res.headersSent) res.writeHead(508); res.end("Too many redirects"); return; }
       let mod;
       try { mod = new URL(url).protocol === "https:" ? https : http; }
-      catch (_) { res.writeHead(400); res.end("Invalid URL"); return; }
+      catch (_) { res.removeListener("close", onClientClose); if (!res.headersSent) res.writeHead(400); res.end("Invalid URL"); return; }
       const upstream = mod.get(url, (proxyRes) => {
         if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
           let loc = proxyRes.headers.location;
           if (loc.startsWith("/")) loc = new URL(url).origin + loc;
+          proxyRes.resume();
           if (!isSafeUrl(loc)) {
-            proxyRes.resume();
-            res.writeHead(400); res.end("Unsafe redirect");
+            res.removeListener("close", onClientClose);
+            if (!res.headersSent) res.writeHead(400);
+            res.end("Unsafe redirect");
             return;
           }
           if (isCrossReciterRedirect(url, loc)) {
-            proxyRes.resume();
-            res.writeHead(404); res.end("Surah not available for this reciter");
+            res.removeListener("close", onClientClose);
+            if (!res.headersSent) res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+            res.end("Surah not available for this reciter");
             return;
           }
-          proxyRes.resume();
           doRequest(loc, depth + 1);
           return;
         }
         if (proxyRes.statusCode !== 200) {
-          res.writeHead(proxyRes.statusCode);
+          res.removeListener("close", onClientClose);
+          if (!res.headersSent) {
+            res.writeHead(proxyRes.statusCode, {
+              "Content-Type": proxyRes.headers["content-type"] || "text/plain; charset=utf-8",
+            });
+          }
+          proxyRes.on("error", () => { if (!res.destroyed) res.destroy(); });
           proxyRes.pipe(res);
           return;
         }
         const headers = {
-          "Content-Type": "audio/mpeg",
-          "Access-Control-Allow-Origin": "*",
+          "Content-Type": proxyRes.headers["content-type"] || "audio/mpeg",
           "Content-Disposition": "inline; filename*=UTF-8''" + encodeURIComponent(safeName),
         };
         if (proxyRes.headers["content-length"]) headers["Content-Length"] = proxyRes.headers["content-length"];
-        res.writeHead(200, headers);
-        // الحفظ في ملف مؤقت ثم إعادة التسمية عند الاكتمال (لا ملفات ناقصة)
+        if (!res.headersSent) res.writeHead(200, headers);
+        // الحفظ في ملف مؤقت معزول ثم إعادة التسمية عند الاكتمال (لا ملفات ناقصة)
         const fileStream = fs.createWriteStream(tmpPath);
+        activeFileStream = fileStream;
         proxyRes.pipe(fileStream);
         proxyRes.pipe(res);
         fileStream.on("finish", () => {
           fileStream.close(() => {
-            fs.rename(tmpPath, quranPath, () => {});
+            finished = true;
+            res.removeListener("close", onClientClose);
+            fs.rename(tmpPath, quranPath, (renameErr) => {
+              if (renameErr) fs.unlink(tmpPath, () => {});
+            });
           });
         });
-        fileStream.on("error", () => fs.unlink(tmpPath, () => {}));
-        proxyRes.on("error", () => fs.unlink(tmpPath, () => {}));
+        fileStream.on("error", cleanupTmp);
+        proxyRes.on("error", () => {
+          cleanupTmp();
+          if (!res.destroyed) res.destroy();
+        });
       });
+      activeUpstream = upstream;
       upstream.setTimeout(60000, () => {
         upstream.destroy();
-        fs.unlink(tmpPath, () => {});
+        cleanupTmp();
+        res.removeListener("close", onClientClose);
         if (!res.headersSent) { res.writeHead(504); res.end("Download timeout"); }
       });
       upstream.on("error", () => {
-        fs.unlink(tmpPath, () => {});
+        cleanupTmp();
+        res.removeListener("close", onClientClose);
         if (!res.headersSent) { res.writeHead(502); res.end("Download error"); }
       });
     };
@@ -896,10 +1201,25 @@ const server = http.createServer((req, res) => {
     const params = new URLSearchParams(query);
     const u = params.get("url");
     const name = params.get("name") || "surah.mp3";
-    if (!u) { sendJson(res, 400, { status: "error" }); return; }
+    if (!u) { sendJson(res, 400, { status: "error", error: "Missing url" }); return; }
     const safeName = path.basename(name).replace(/[^a-zA-Z0-9_\-\. \u0600-\u06FF]/g, "_");
-    const cached = fs.existsSync(path.join(QURAN_DIR, safeName)) || fs.existsSync(path.join(DIR, safeName));
-    sendJson(res, 200, { status: cached ? "cached" : "new" });
+    const quranPath = path.join(QURAN_DIR, safeName);
+    const cached = fs.existsSync(quranPath) || fs.existsSync(path.join(DIR, safeName));
+    if (cached) {
+      sendJson(res, 200, { status: "cached" });
+      return;
+    }
+    pruneOldCacheJobErrors();
+    const job = audioCacheJobs.get(quranPath);
+    if (job && job.status === "caching") {
+      sendJson(res, 200, { status: "caching" });
+      return;
+    }
+    if (job && job.status === "error") {
+      sendJson(res, 200, { status: "error", error: job.error || "Download failed" });
+      return;
+    }
+    sendJson(res, 200, { status: "new" });
     return;
   }
 
@@ -921,13 +1241,10 @@ const server = http.createServer((req, res) => {
 
   // الملفات المحلية (مع حماية من Path Traversal)
   const rel = urlPath === "/" ? "index.html" : urlPath;
+  if (isBlockedRelativePath(rel)) { res.writeHead(403); res.end("Forbidden"); return; }
   const fullPath = safeJoin(BASE, rel);
   if (!fullPath) { res.writeHead(403); res.end("Forbidden"); return; }
-  if (BLOCKED_FILES.has(path.basename(fullPath).toLowerCase())) { res.writeHead(403); res.end("Forbidden"); return; }
-  // HTML بدون كاش (لرؤية التحديثات فوراً)، والأصول الأخرى بكاش قصير مع إعادة تحقق
-  const ext = path.extname(fullPath).toLowerCase();
-  const cc = ext === ".html" || rel === "index.html" ? "no-cache" : "no-cache";
-  serveFile(req, res, fullPath, cc);
+  serveFile(req, res, fullPath, "no-cache");
 });
 
 server.listen(PORT, "127.0.0.1", () => {
@@ -937,7 +1254,7 @@ server.listen(PORT, "127.0.0.1", () => {
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {
     console.error(`✗ المنفذ ${PORT} مشغول بالفعل. أغلق النسخة السابقة أو غيّر المنفذ عبر ATHANY_PORT.`);
-    process.exit(1);
+    process.exit(PORT_CONFLICT_EXIT_CODE);
   }
   console.error("Server error:", err);
 });

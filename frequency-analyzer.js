@@ -82,9 +82,21 @@
     return [a[0]+(b[0]-a[0])*frac, a[1]+(b[1]-a[1])*frac, a[2]+(b[2]-a[2])*frac];
   }
 
+  var zeroFrames = 0;
   function getData(t) {
     var raw = window._appAnalyserData;
-    if (!raw || !raw.length) {
+    var an = window._appAnalyser;
+    if (an && raw && raw.length && typeof an.getByteFrequencyData === "function") {
+      an.getByteFrequencyData(raw);
+    }
+    var hasSignal = false;
+    if (raw && raw.length) {
+      for (var k = 0; k < Math.min(raw.length, 64); k++) {
+        if (raw[k] > 0) { hasSignal = true; break; }
+      }
+    }
+    if (hasSignal) zeroFrames = 0; else zeroFrames++;
+    if (!raw || !raw.length || zeroFrames > 20) {
       // Idle animation: impressive multi-wave pattern so visualizer never "dies"
       for (var i = 0; i < smoothData.length; i++) {
         var n = i / smoothData.length;
@@ -104,9 +116,6 @@
       }
       return smoothData;
     }
-    // تحديث البيانات من المحلل الصوتي مباشرة (self-contained)
-    var an = window._appAnalyser;
-    if (an && typeof an.getByteFrequencyData === "function") an.getByteFrequencyData(raw);
     var len = Math.min(raw.length, smoothData.length);
     for (var i = 0; i < len; i++) {
       var val = raw[i] / 255;
@@ -280,12 +289,10 @@
   }
 
   function render() {
-    if (!isRunning || !ctx || !canvasEl) return;
+    rafId = null;
+    if (!isRunning || !ctx || !canvasEl || document.visibilityState === "hidden") return;
     var p = PRESETS[currentIdx];
-    if (p.customViz) {
-      rafId = requestAnimationFrame(render);
-      return;
-    }
+    if (p.customViz) return;
     var t = performance.now() / 1000;
     var data = getData(t);
     if (!data) {
@@ -353,12 +360,33 @@
     if (prevBtn) prevBtn.addEventListener("click", function () { var i = currentIdx - 1; if (i < 0) i = totalCount() - 1; applyPreset(i); });
     var nextBtn = document.getElementById("freqNextBtn");
     if (nextBtn) nextBtn.addEventListener("click", function () { var i = currentIdx + 1; if (i >= totalCount()) i = 0; applyPreset(i); });
+    function isModalOrPanelOpen() {
+      var sp = document.getElementById("settingsPanel");
+      if (sp && sp.classList.contains("open")) return true;
+      var ap = document.getElementById("azkarPanel");
+      if (ap && ap.classList.contains("open")) return true;
+      var ab = document.getElementById("aboutOverlay");
+      if (ab && !ab.classList.contains("hidden")) return true;
+      var au = document.getElementById("audioProcessorOverlay");
+      if (au && !au.classList.contains("hidden")) return true;
+      var rl = document.getElementById("radioStationsList");
+      if (rl && rl.style.display === "flex") return true;
+      return false;
+    }
     document.addEventListener("keydown", function (e) {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         var a = document.activeElement;
-        if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT")) return;
+        if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable)) return;
+        if (isModalOrPanelOpen()) return;
         if (e.key === "ArrowLeft") { var i2 = currentIdx - 1; if (i2 < 0) i2 = totalCount() - 1; applyPreset(i2); }
         else { var i3 = currentIdx + 1; if (i3 >= totalCount()) i3 = 0; applyPreset(i3); }
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      } else if (isRunning && PRESETS[currentIdx] && !PRESETS[currentIdx].customViz && !rafId) {
+        render();
       }
     });
   }
@@ -380,9 +408,11 @@
     currentIdx = idx;
     saveIdx(idx);
     updateUI();
-    // Activate CustomViz when entering a CV mode
+    // Activate CustomViz when entering a CV mode, or resume built-in render loop
     if (PRESETS[idx] && PRESETS[idx].customViz && window.CustomViz && window.CustomViz.setViz) {
       window.CustomViz.setViz(PRESETS[idx].customViz);
+    } else if (isRunning && !rafId && document.visibilityState !== "hidden") {
+      render();
     }
   }
 
@@ -405,7 +435,8 @@
     },
     connectAudio: function () {
       // Self-contained: reads from window._appAnalyserData set by app.js
-      if (!isRunning) { isRunning = true; render(); }
+      if (!isRunning) { isRunning = true; }
+      if (!rafId && PRESETS[currentIdx] && !PRESETS[currentIdx].customViz && document.visibilityState !== "hidden") render();
     },
     disconnectAudio: function () {},
     setPreset: function (idx) { applyPreset(parseInt(idx)); },
@@ -413,7 +444,10 @@
     next: function () { var i = currentIdx + 1; if (i >= totalCount()) i = 0; applyPreset(i); },
     getCurrentIndex: function () { return currentIdx; },
     getPresetCount: function () { return totalCount(); },
-    start: function () { if (!isRunning) { isRunning = true; render(); } },
+    start: function () {
+      if (!isRunning) { isRunning = true; }
+      if (!rafId && PRESETS[currentIdx] && !PRESETS[currentIdx].customViz && document.visibilityState !== "hidden") render();
+    },
     stop: function () { isRunning = false; if (rafId) { cancelAnimationFrame(rafId); rafId = null; } },
     destroy: function () { this.stop(); if (ctx && canvasEl) { ctx.clearRect(0, 0, W, H); } },
   };

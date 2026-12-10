@@ -4,7 +4,7 @@ appDir = fso.GetParentFolderName(WScript.ScriptFullName)
 WshShell.CurrentDirectory = appDir
 
 ' أوقف فقط عمليات node.js التي تستمع على port 8766 (لا تلمس عمليات أخرى)
-WshShell.Run "cmd /c for /f ""tokens=5"" %a in ('netstat -aon -p tcp ^| findstr /r /c:"":8766.*LISTENING""') do taskkill /f /pid %a", 0, True
+WshShell.Run "powershell -NoProfile -ExecutionPolicy Bypass -Command ""Get-NetTCPConnection -LocalPort 8766 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $p = Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -eq 'node') { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }""", 0, True
 WScript.Sleep 800
 
 ' شغّل السيرفر الجديد

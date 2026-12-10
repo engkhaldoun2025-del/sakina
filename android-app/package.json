@@ -1,6 +1,6 @@
 {
   "name": "sakina-android",
-  "version": "3.9.5",
+  "version": "3.9.7",
   "private": true,
   "description": "سكينة — نسخة أندرويد (Capacitor) مبنية من نفس واجهة الويب",
   "scripts": {

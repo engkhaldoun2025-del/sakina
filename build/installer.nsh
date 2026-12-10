@@ -3,4 +3,5 @@
 !macro customInstall
   DetailPrint "Removing legacy Sakina root certificate (if present)..."
   nsExec::ExecToLog 'certutil.exe -delstore "Root" "Sakina App"'
+  nsExec::ExecToLog 'certutil.exe -user -delstore "Root" "Sakina App"'
 !macroend

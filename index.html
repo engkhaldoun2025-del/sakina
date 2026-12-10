@@ -103,10 +103,10 @@
         </header>
 
         <!-- يافطة إشعار الإقامة المنزلقة -->
-        <div id="iqamahAlert" class="iqamah-alert-banner">
+        <div id="iqamahAlert" class="iqamah-alert-banner" role="status" aria-live="polite">
           <div class="iqamah-content">
-            <span class="iqamah-pulse-dot"></span>
-            <span>حان الآن وقت الصلاة. الإقامة بعد: <strong id="iqamahCountdown">00:00</strong></span>
+            <span class="iqamah-pulse-dot" aria-hidden="true"></span>
+            <span><span id="iqamahPrefix" data-i18n="iqamahPrefix">حان الآن وقت الصلاة. الإقامة بعد:</span> <strong id="iqamahCountdown">00:00</strong></span>
           </div>
         </div>
 
@@ -175,7 +175,7 @@
       </section>
 
       <!-- اللوحة الإسلامية المتكاملة (أذكار، أدعية، تسبيح، مناسبات، متتبع، زكاة) -->
-      <aside class="azkar-panel" id="azkarPanel" aria-label="اللوحة الإسلامية الشاملة">
+      <aside class="azkar-panel closed" id="azkarPanel" aria-label="اللوحة الإسلامية الشاملة" aria-hidden="true" inert>
         <div class="panel-header">
           <h2>اللوحة الإسلامية الشاملة</h2>
           <button class="icon-button" id="closeAzkar" type="button" title="إغلاق" aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg></button>
@@ -192,7 +192,7 @@
       </aside>
 
       <!-- اللوحة الجانبية للإعدادات والتخصيص الموسع -->
-      <aside class="settings-panel closed" id="settingsPanel" aria-label="إعدادات شكل العداد">
+      <aside class="settings-panel closed" id="settingsPanel" aria-label="إعدادات شكل العداد" aria-hidden="true" inert>
         <div class="panel-header">
           <h2>إعدادات وتخصيص العداد</h2>
           <button class="icon-button" id="closeSettings" type="button" title="إغلاق" aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" fill="none"><line x1="6" y1="6" x2="18" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/></svg></button>
@@ -405,8 +405,8 @@
             <p class="settings-help">الإشعارات والرسائل والأصوات القصيرة لا توقف القراءة؛ تتوقف فقط إذا استمر الكلام طوال المهلة.</p>
             <div class="speech-pause-status" id="speechPauseStatus">الميزة متوقفة — لا يتم استخدام الميكروفون</div>
             <div class="speech-mic-diagnostics" id="speechMicDiagnostics" aria-live="polite">التشخيص: لم يبدأ اختبار الميكروفون</div>
-            <p class="settings-help">عند التفعيل سيطلب Windows إذن الميكروفون. إذا لم يعمل، فعّل «السماح لتطبيقات سطح المكتب بالوصول إلى الميكروفون» من إعدادات الخصوصية والأمان ثم أعد المحاولة.</p>
-            <a class="settings-help-link" href="ms-settings:privacy-microphone">فتح إعدادات ميكروفون Windows</a>
+            <p class="settings-help windows-only-mic">عند التفعيل سيطلب Windows إذن الميكروفون. إذا لم يعمل، فعّل «السماح لتطبيقات سطح المكتب بالوصول إلى الميكروفون» من إعدادات الخصوصية والأمان ثم أعد المحاولة.</p>
+            <a class="settings-help-link windows-only-mic" id="windowsMicLink" href="ms-settings:privacy-microphone">فتح إعدادات ميكروفون Windows</a>
           </fieldset>
 
           <!-- الفلاتر الصوتية الروحانية -->
@@ -440,7 +440,7 @@
       </main>
 
     <!-- نافذة معلومات المشروع -->
-    <div id="aboutOverlay" class="about-overlay hidden" role="presentation">
+    <div id="aboutOverlay" class="about-overlay hidden" role="presentation" aria-hidden="true">
       <section class="about-dialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
         <button class="icon-button about-close" id="closeAbout" type="button" title="إغلاق" aria-label="إغلاق">✕</button>
         <div class="about-emblem" aria-hidden="true">س</div>
@@ -463,7 +463,7 @@
             <span class="about-support-arrow" aria-hidden="true">↗</span>
           </a>
         </div>
-        <p class="about-version"><span data-i18n="aboutVersionLabel">إصدار التطبيق</span> 3.9.5</p>
+        <p class="about-version"><span data-i18n="aboutVersionLabel">إصدار التطبيق</span> 3.9.7</p>
       </section>
     </div>
 
@@ -471,46 +471,47 @@
     <audio id="adhanAudioPlayer" ></audio>
 
     <!-- معالج الصوت المتقدم -->
-    <div id="audioProcessorOverlay" class="audio-processor-overlay hidden">
-      <div class="audio-processor-panel">
+    <div id="audioProcessorOverlay" class="audio-processor-overlay hidden" aria-hidden="true">
+      <div class="audio-processor-panel" role="dialog" aria-modal="true" aria-labelledby="apTitle">
         <div class="ap-header">
-          <h3>🎛️ معالج الصوت المتقدم</h3>
-          <button class="icon-button" id="closeAudioProcessor" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="igX" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8b6914"/></linearGradient></defs><line x1="6" y1="6" x2="18" y2="18" stroke="url(#igX)" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="url(#igX)" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+          <h3 id="apTitle" data-i18n="apTitle">🎛️ معالج الصوت المتقدم</h3>
+          <button class="icon-button" id="closeAudioProcessor" type="button" title="إغلاق" aria-label="إغلاق"><svg class="icon" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="igX" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d4af37"/><stop offset="100%" stop-color="#8b6914"/></linearGradient></defs><line x1="6" y1="6" x2="18" y2="18" stroke="url(#igX)" stroke-width="2.5" stroke-linecap="round"/><line x1="18" y1="6" x2="6" y2="18" stroke="url(#igX)" stroke-width="2.5" stroke-linecap="round"/></svg></button>
         </div>
         <div class="ap-content">
           <div class="eq-section">
             <div class="eq-presets">
-              <button class="eq-preset-btn" data-preset="flat">مسطح</button>
-              <button class="eq-preset-btn active" data-preset="spiritual">روحاني</button>
-              <button class="eq-preset-btn" data-preset="bass_boost">باس قوي</button>
-              <button class="eq-preset-btn" data-preset="vocal">صوتي</button>
-              <button class="eq-preset-btn" data-preset="crystal">كريستالي</button>
-              <button class="eq-preset-btn" data-preset="warm">دافئ</button>
-              <button class="eq-preset-btn" data-preset="mosque">مسجد</button>
+              <button class="eq-preset-btn" data-preset="flat" data-i18n="eqFlat">مسطح</button>
+              <button class="eq-preset-btn active" data-preset="spiritual" data-i18n="eqSpiritual">روحاني</button>
+              <button class="eq-preset-btn" data-preset="bass_boost" data-i18n="eqBassBoost">باس قوي</button>
+              <button class="eq-preset-btn" data-preset="vocal" data-i18n="eqVocal">صوتي</button>
+              <button class="eq-preset-btn" data-preset="crystal" data-i18n="eqCrystal">كريستالي</button>
+              <button class="eq-preset-btn" data-preset="warm" data-i18n="eqWarm">دافئ</button>
+              <button class="eq-preset-btn" data-preset="mosque" data-i18n="eqMosque">مسجد</button>
             </div>
             <canvas id="eqCanvas" class="eq-canvas"></canvas>
             <div class="eq-bands" id="eqBands"></div>
           </div>
           <div class="reverb-section">
             <label class="range-label">
-              حركة الإرتداد (Reverb)
+              <span data-i18n="reverbMixLabel">حركة الإرتداد (Reverb)</span>
               <input type="range" id="reverbMix" min="0" max="100" value="30" />
             </label>
             <label class="range-label">
-              مدة التلاشي (Decay)
+              <span data-i18n="reverbDecayLabel">مدة التلاشي (Decay)</span>
               <input type="range" id="reverbDecay" min="10" max="80" value="35" />
             </label>
           </div>
           <div class="visualizer-section">
-            <button class="visualizer-mode-btn active" data-mode="frequency">تحليل الترددات</button>
-            <button class="visualizer-mode-btn" data-mode="waveform">الموجة الصوتية</button>
-            <button class="visualizer-mode-btn" data-mode="spectrogram">المقطع الترددي</button>
+            <button class="visualizer-mode-btn active" data-mode="frequency" data-i18n="vizFreq">تحليل الترددات</button>
+            <button class="visualizer-mode-btn" data-mode="waveform" data-i18n="vizWave">الموجة الصوتية</button>
+            <button class="visualizer-mode-btn" data-mode="spectrogram" data-i18n="vizSpec">المقطع الترددي</button>
             <canvas id="enhancedVisualizerCanvas" class="enhanced-viz-canvas"></canvas>
           </div>
         </div>
       </div>
     </div>
 
+    <script src="lib/adhan.umd.js"></script>
     <script src="enhancements.js"></script>
     <script src="frequency-analyzer.js"></script>
     <script src="visual-effects.js"></script>
@@ -519,21 +520,21 @@
     <script src="localization.js"></script>
     <script src="app.js"></script>
     <script>
-      // تسجيل عامل الخدمة مع تحديث فوري
+      // تسجيل عامل الخدمة مع تحديث عند طلب المستخدم
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").then((reg) => {
-          // فحص دوري للتحديثات (كل ساعة)
           setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
 
           function showUpdateToast(worker) {
             if (document.getElementById("sw-update-toast")) return;
+            const isEn = window.SakinaLanguage && window.SakinaLanguage.current === "en";
             const toast = document.createElement("div");
             toast.id = "sw-update-toast";
             toast.className = "sw-update-toast";
             toast.innerHTML =
-              '<span>✨ يتوفر تحديث جديد للتطبيق</span>' +
-              '<button type="button" id="swUpdateBtn">تحديث الآن</button>' +
-              '<button type="button" id="swDismissBtn" aria-label="إغلاق">✕</button>';
+              "<span>" + (isEn ? "✨ A new app update is available" : "✨ يتوفر تحديث جديد للتطبيق") + "</span>" +
+              '<button type="button" id="swUpdateBtn">' + (isEn ? "Update now" : "تحديث الآن") + "</button>" +
+              '<button type="button" id="swDismissBtn" aria-label="' + (isEn ? "Close" : "إغلاق") + '">✕</button>';
             document.body.appendChild(toast);
             document.getElementById("swUpdateBtn").addEventListener("click", () => {
               worker.postMessage({ type: "SKIP_WAITING" });

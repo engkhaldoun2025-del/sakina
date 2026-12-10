@@ -31,3 +31,6 @@ sakina-tafaseer/
 android-app/www/
 android-app/android/app/src/main/res/raw/adhan_*.mp3
 android-app/android/local.properties
+
+# جذر شهادات Let's Encrypt العام (ليس مفتاحاً سرياً) — مطلوب لبناء نسخة أندرويد
+!android-app/native/res/raw/isrg_root_x1.pem

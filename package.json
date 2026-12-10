@@ -1,6 +1,6 @@
 {
   "name": "sakina-pwa",
-  "version": "3.9.5",
+  "version": "3.9.7",
   "description": "سكينة: مواقيت الصلاة والقرآن والأذكار في تجربة هادئة قابلة للتخصيص",
   "main": "desktop-main.cjs",
   "private": true,
@@ -42,8 +42,7 @@
         "nsis"
       ],
       "icon": "icons/sakina.ico",
-      "artifactName": "Sakina-Setup-${version}.${ext}",
-      "signAndEditExecutable": false
+      "artifactName": "Sakina-Setup-${version}.${ext}"
     },
     "files": [
       "**/*",
@@ -65,6 +64,8 @@
       "!*.md",
       "!*.bat",
       "!*.vbs",
+      "!تقرير_*.html",
+      "!icons/athany.ico",
       "!package-lock.json",
       "!quran-mushaf/thumbs{,/**}",
       "!docs{,/**}",
@@ -76,11 +77,11 @@
     "afterPack": "build/after-pack.cjs"
   },
   "devDependencies": {
-    "electron": "^45.5.0",
+    "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
   },
   "allowScripts": {
-    "electron@45.5.0": true,
+    "electron@45.7.0": true,
     "electron-winstaller@5.4.0": true
   },
   "homepage": "https://github.com/engkhaldoun2025-del/sakina",
